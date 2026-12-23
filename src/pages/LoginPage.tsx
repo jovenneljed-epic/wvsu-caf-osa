@@ -6,7 +6,6 @@ import {
   Eye,
   EyeOff,
   GraduationCap,
-  KeyRound,
   Lock,
   LogIn,
   ShieldCheck,
@@ -90,13 +89,6 @@ export function LoginPage() {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const fillDemo = (id: string, pwd: string) => {
-    setMode('login');
-    setIdentifier(id);
-    setPassword(pwd);
-    setError(null);
   };
 
   if (currentUser) {
@@ -435,34 +427,6 @@ export function LoginPage() {
                 <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
               </button>
             </form>
-          )}
-
-          {/* Local Dev Quick-Fill Strip */}
-          {backend.mode === 'local' && (
-            <div className="border-t border-slate-200 pt-4 flex flex-col gap-2.5">
-              <div className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">
-                <KeyRound className="w-3.5 h-3.5 text-[#9A6B06]" />
-                <span>Quick-Fill Local Test Accounts</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {[
-                  { label: 'OSA Administrator', id: 'admin@wvsu.edu.ph', pwd: 'Admin@2026' },
-                  { label: 'Faculty Coordinator', id: 'ella.larupay@wvsu.edu.ph', pwd: 'Faculty@2026' },
-                  { label: 'Faculty Adviser', id: 'FAC-2026-002', pwd: 'Faculty@2026' },
-                  { label: 'Student Account', id: '2024-0142-CAF', pwd: 'Student@2026' },
-                ].map((acc) => (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    onClick={() => fillDemo(acc.id, acc.pwd)}
-                    className="text-left px-3 py-2 rounded-md border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#0B2E21] transition-colors cursor-pointer"
-                  >
-                    <div className="text-[12px] font-semibold text-slate-900">{acc.label}</div>
-                    <div className="font-mono text-[11px] text-slate-500 truncate">{acc.id}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
           )}
         </div>
       </div>

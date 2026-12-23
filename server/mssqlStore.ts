@@ -764,44 +764,48 @@ export class MssqlPersistence {
 
   public async ensureSchema(): Promise<void> {
     if (!this.pool) throw new Error('MSSQL pool is not connected.');
-    for (const stmt of SOMEE_MSSQL_SCHEMA_STATEMENTS) {
-      await this.pool.request().query(stmt);
-    }
+    // Execute all 17 idempotent CREATE TABLE guards in a single SQL Server round-trip
+    await this.pool.request().query(SOMEE_MSSQL_SCHEMA_STATEMENTS.join('\n'));
   }
 
   public async loadSnapshot(): Promise<{ hasData: boolean; data: Partial<OsaSnapshotSchema> }> {
     if (!this.pool) throw new Error('MSSQL pool is not connected.');
 
-    const usersRes = await this.pool
-      .request()
-      .query('SELECT id, sort_order, payload_json FROM dbo.osa_users ORDER BY sort_order ASC');
+    // Fetch settings + all 15 collections in a single multi-recordset round-trip for fast cold starts
+    const queries = [
+      'SELECT TOP 1 payload_json FROM dbo.osa_settings WHERE id = 1;',
+      ...TABLE_DESCRIPTORS.map(
+        (d) => `SELECT id, sort_order, payload_json FROM ${d.table} ORDER BY sort_order ASC;`,
+      ),
+    ];
 
-    if (usersRes.recordset.length === 0) {
+    const batchRes = await this.pool.request().query(queries.join('\n'));
+    const sets = Array.isArray(batchRes.recordsets)
+      ? (batchRes.recordsets as sql.IRecordSet<any>[])
+      : [];
+
+    const settingsRows = sets[0] || [];
+    const usersRows = sets[1] || [];
+
+    if (usersRows.length === 0) {
       return { hasData: false, data: {} };
     }
 
     const result: Partial<OsaSnapshotSchema> = {};
 
-    // Load settings
-    const settingsRes = await this.pool
-      .request()
-      .query('SELECT TOP 1 payload_json FROM dbo.osa_settings WHERE id = 1');
-    if (settingsRes.recordset[0]?.payload_json) {
-      const raw = String(settingsRes.recordset[0].payload_json);
+    if (settingsRows[0]?.payload_json) {
+      const raw = String(settingsRows[0].payload_json);
       result.settings = JSON.parse(raw);
       this.lastSyncedSettings = raw;
     }
 
-    // Load all collections
-    for (const desc of TABLE_DESCRIPTORS) {
-      const res = await this.pool
-        .request()
-        .query(`SELECT id, sort_order, payload_json FROM ${desc.table} ORDER BY sort_order ASC`);
-
+    for (let idx = 0; idx < TABLE_DESCRIPTORS.length; idx++) {
+      const desc = TABLE_DESCRIPTORS[idx];
+      const rows = sets[idx + 1] || [];
       const cache = new Map<string, string>();
       const items: any[] = [];
-      for (let i = 0; i < res.recordset.length; i++) {
-        const row = res.recordset[i];
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
         const raw = String(row.payload_json);
         const parsed = JSON.parse(raw);
         items.push(parsed);

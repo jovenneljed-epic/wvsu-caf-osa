@@ -17,12 +17,12 @@ export const ASSETS = {
   officialSeal: '/images/wvsu-caf-logo-256.png',
   officialSealHiRes: '/images/wvsu-caf-logo-512.png',
   officialSealSrcSet: '/images/wvsu-caf-logo-256.png 1x, /images/wvsu-caf-logo-512.png 2x',
-  heroCampusBanner: '/images/campus-hero.jpg',
-  activityLeadershipSummit: '/images/campus-hero.jpg',
+  heroCampusBanner: '/images/wvsu-caf-inas-building.jpg',
+  activityLeadershipSummit: '/images/wvsu-caf-inas-building.jpg',
   activityForestryPlanting: '/images/campus-activity.jpg',
   newsAgriFair: '/images/campus-activity.jpg',
-  galleryCampusQuad: '/images/campus-hero.jpg',
-  galleryDormitoryHall: '/images/campus-hero.jpg',
+  galleryCampusQuad: '/images/wvsu-caf-inas-building.jpg',
+  galleryDormitoryHall: '/images/wvsu-caf-inas-building.jpg',
 };
 
 export const INITIAL_ANNOUNCEMENTS: AnnouncementItem[] = [

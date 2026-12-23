@@ -210,20 +210,20 @@ export function HomePage() {
         </div>
 
         {/* Right: Framed Authentic Campus Photograph */}
-        <div className="lg:col-span-5 relative min-h-[220px] lg:min-h-full bg-[#0B2E21]">
+        <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-full bg-[#0B2E21]">
           <img
             src={ASSETS.heroCampusBanner}
-            alt="WVSU College of Agriculture and Forestry campus grounds in Lambunao, Iloilo"
-            className="w-full h-full object-cover"
+            alt="WVSU-CAF INAS Building — West Visayas State University College of Agriculture and Forestry, Lambunao, Iloilo"
+            className="w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B2E21]/85 via-[#0B2E21]/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B2E21]/80 via-[#0B2E21]/10 to-transparent" />
           <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3 text-white">
             <div>
               <div className="text-[11px] font-mono uppercase tracking-wider text-[#E8B93C]">
-                Barangay Jayobo, Lambunao
+                Barangay Jayobo, Lambunao, Iloilo
               </div>
               <div className="text-[13.5px] font-semibold leading-snug">
-                WVSU College of Agriculture &amp; Forestry
+                WVSU-CAF INAS Building
               </div>
             </div>
             <span className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded bg-white/15 backdrop-blur-xs text-[11px] font-medium">

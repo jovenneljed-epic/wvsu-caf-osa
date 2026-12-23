@@ -333,6 +333,37 @@ app.post('/api/announcements', requirePermission('canManageAnnouncements'), asyn
   }
 });
 
+app.post('/api/scholarship-programs', requirePermission('canManageScholarships'), async (req, res) => {
+  try {
+    const program = await store.createScholarshipProgram(req.body || {}, req.authUser!);
+    res.status(201).json({ program });
+  } catch (err: any) {
+    res.status(400).json({ error: err?.message || 'Failed to add scholarship program.' });
+  }
+});
+
+app.patch('/api/scholarship-programs/:id', requirePermission('canManageScholarships'), async (req, res) => {
+  try {
+    const program = await store.updateScholarshipProgram(
+      String(req.params.id),
+      req.body || {},
+      req.authUser!,
+    );
+    res.json({ program });
+  } catch (err: any) {
+    res.status(400).json({ error: err?.message || 'Failed to update scholarship program.' });
+  }
+});
+
+app.delete('/api/scholarship-programs/:id', requirePermission('canManageScholarships'), async (req, res) => {
+  try {
+    await store.deleteScholarshipProgram(String(req.params.id), req.authUser!);
+    res.json({ ok: true });
+  } catch (err: any) {
+    res.status(400).json({ error: err?.message || 'Failed to delete scholarship program.' });
+  }
+});
+
 app.post('/api/scholarships/upload', upload.array('files', 5), async (req, res) => {
   try {
     const files = (req.files as Express.Multer.File[]) || [];

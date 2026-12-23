@@ -23,7 +23,6 @@ import { useOsa } from '../context/OsaContext';
 import {
   ASSETS,
   buildOfficialFormTemplate,
-  SCHOLARSHIP_PROGRAMS,
   triggerTextDownload,
 } from '../data/initialData';
 import type { PageId } from '../types/osa';
@@ -89,7 +88,7 @@ const CAMPUS_CALENDAR = [
 ];
 
 export function HomePage() {
-  const { navigateTo, announcements, organizations, dormitoryRooms, settings, currentUser } = useOsa();
+  const { navigateTo, announcements, scholarshipPrograms, organizations, dormitoryRooms, settings, currentUser } = useOsa();
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'Scholarship' | 'Dormitory' | 'Organizations'>('all');
   const [downloadToast, setDownloadToast] = useState<string | null>(null);
 
@@ -274,7 +273,7 @@ export function HomePage() {
             <Award className="w-4 h-4 text-[#0B2E21]" />
           </div>
           <div className="mt-2 font-mono text-[24px] font-bold text-slate-900 tabular-nums">
-            {SCHOLARSHIP_PROGRAMS.length}
+            {scholarshipPrograms.length}
           </div>
           <div className="mt-0.5 text-[11.5px] text-emerald-700 font-medium">CHED TES, TDP &amp; Merit Open</div>
         </button>

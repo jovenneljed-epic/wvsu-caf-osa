@@ -13,6 +13,7 @@ import type {
   PortalNotification,
   PortalServiceRequest,
   ScholarshipApplication,
+  ScholarshipProgram,
   StudentOrganization,
   SystemSettings,
   UserAccount,
@@ -27,6 +28,7 @@ export interface OsaSnapshotSchema {
   users: MssqlStoredUser[];
   settings: SystemSettings;
   announcements: AnnouncementItem[];
+  scholarshipPrograms: ScholarshipProgram[];
   scholarshipApplications: ScholarshipApplication[];
   personnel: PersonnelMember[];
   organizations: StudentOrganization[];
@@ -320,6 +322,15 @@ export const SOMEE_MSSQL_SCHEMA_STATEMENTS: string[] = [
      content VARBINARY(MAX) NOT NULL,
      uploaded_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
    );`,
+  `IF OBJECT_ID('dbo.osa_scholarship_programs', 'U') IS NULL
+   CREATE TABLE dbo.osa_scholarship_programs (
+     id NVARCHAR(120) NOT NULL PRIMARY KEY,
+     title NVARCHAR(350) NOT NULL,
+     badge_label NVARCHAR(120) NOT NULL,
+     deadline NVARCHAR(120) NULL,
+     sort_order INT NOT NULL DEFAULT 0,
+     payload_json NVARCHAR(MAX) NOT NULL
+   );`,
 ];
 
 type CollectionKey = Exclude<keyof OsaSnapshotSchema, 'settings'>;
@@ -389,6 +400,28 @@ const TABLE_DESCRIPTORS: TableSyncDescriptor<any>[] = [
           WHEN NOT MATCHED THEN
             INSERT (id, title, category, date_label, status, sort_order, payload_json)
             VALUES (@id, @title, @category, @date_label, @status, @sort_order, @payload_json);
+        `);
+    },
+  },
+  {
+    key: 'scholarshipPrograms',
+    table: 'dbo.osa_scholarship_programs',
+    upsert: async (tx, sp: ScholarshipProgram, sortOrder, payload) => {
+      await new sql.Request(tx)
+        .input('id', sql.NVarChar(120), sp.id)
+        .input('title', sql.NVarChar(350), sp.title)
+        .input('badge_label', sql.NVarChar(120), sp.badgeLabel)
+        .input('deadline', sql.NVarChar(120), sp.deadline || null)
+        .input('sort_order', sql.Int, sortOrder)
+        .input('payload_json', sql.NVarChar(sql.MAX), payload)
+        .query(`
+          MERGE dbo.osa_scholarship_programs AS target
+          USING (SELECT @id AS id) AS src ON target.id = src.id
+          WHEN MATCHED THEN
+            UPDATE SET title = @title, badge_label = @badge_label, deadline = @deadline, sort_order = @sort_order, payload_json = @payload_json
+          WHEN NOT MATCHED THEN
+            INSERT (id, title, badge_label, deadline, sort_order, payload_json)
+            VALUES (@id, @title, @badge_label, @deadline, @sort_order, @payload_json);
         `);
     },
   },

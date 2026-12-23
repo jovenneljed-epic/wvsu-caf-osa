@@ -90,6 +90,7 @@ export interface SystemSettings {
   maintenanceExpectedEnd?: string;
   maintenanceContact?: string;
   enrollmentCustomFields?: EnrollmentCustomField[];
+  scholarshipProgramsInitialized?: boolean;
   updatedBy?: string | null;
   updatedAt?: string | null;
 }

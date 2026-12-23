@@ -16,6 +16,7 @@ import {
   INITIAL_PERSONNEL,
   INITIAL_PORTAL_REQUESTS,
   INITIAL_SCHOLARSHIP_APPLICATIONS,
+  SCHOLARSHIP_PROGRAMS,
 } from '../src/data/initialData';
 import {
   EMPTY_FACULTY_PERMISSIONS,
@@ -46,6 +47,7 @@ import {
   type ResourceDownloadLog,
   type ScholarshipApplication,
   type ScholarshipAttachment,
+  type ScholarshipProgram,
   type ScholarshipStatus,
   type StudentEnrollmentType,
   type StudentOrganization,
@@ -88,6 +90,7 @@ export interface BootstrapPayload {
   backend: BackendStatus;
   settings: SystemSettings;
   announcements: AnnouncementItem[];
+  scholarshipPrograms: ScholarshipProgram[];
   scholarshipApplications: ScholarshipApplication[];
   personnel: PersonnelMember[];
   organizations: StudentOrganization[];
@@ -112,6 +115,7 @@ interface LocalDbSchema {
   users: LocalStoredUser[];
   settings: SystemSettings;
   announcements: AnnouncementItem[];
+  scholarshipPrograms: ScholarshipProgram[];
   scholarshipApplications: ScholarshipApplication[];
   personnel: PersonnelMember[];
   organizations: StudentOrganization[];
@@ -311,12 +315,27 @@ export class OsaDataStore {
       await this.mssql.connect();
       const loaded = await this.mssql.loadSnapshot();
       if (loaded.hasData) {
+        const loadedSettings = loaded.data.settings || this.localDb.settings;
+        const needsSeedPrograms =
+          !loadedSettings.scholarshipProgramsInitialized &&
+          (!loaded.data.scholarshipPrograms || loaded.data.scholarshipPrograms.length === 0);
+
         this.localDb = {
           ...this.localDb,
           ...loaded.data,
-          settings: loaded.data.settings || this.localDb.settings,
+          settings: needsSeedPrograms
+            ? { ...loadedSettings, scholarshipProgramsInitialized: true }
+            : loadedSettings,
+          scholarshipPrograms: needsSeedPrograms
+            ? SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p }))
+            : loaded.data.scholarshipPrograms || [],
         };
+
+        if (needsSeedPrograms) {
+          await this.mssql.syncNow(this.localDb);
+        }
       } else {
+        this.localDb.settings = { ...this.localDb.settings, scholarshipProgramsInitialized: true };
         await this.mssql.syncNow(this.localDb);
       }
       this.mssqlActive = true;
@@ -530,6 +549,10 @@ export class OsaDataStore {
           parsed.knowledgeBase = this.buildSeededKnowledgeBase(new Date().toISOString());
           dirty = true;
         }
+        if (!Array.isArray(parsed.scholarshipPrograms)) {
+          parsed.scholarshipPrograms = SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p }));
+          dirty = true;
+        }
         if (dirty) this.saveLocalDb(parsed);
         return parsed;
       }
@@ -637,8 +660,9 @@ export class OsaDataStore {
 
     const db: LocalDbSchema = {
       users: seededUsers,
-      settings: { ...DEFAULT_SETTINGS },
+      settings: { ...DEFAULT_SETTINGS, scholarshipProgramsInitialized: true },
       announcements: [...INITIAL_ANNOUNCEMENTS],
+      scholarshipPrograms: SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p })),
       scholarshipApplications: INITIAL_SCHOLARSHIP_APPLICATIONS.map((item) =>
         item.studentId === '2024-0142-CAF' ? { ...item, userId: 'usr-stu-1' } : item,
       ),
@@ -1627,6 +1651,7 @@ export class OsaDataStore {
         backend: this.getBackendStatus(),
         settings,
         announcements,
+        scholarshipPrograms: SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p })),
         scholarshipApplications,
         personnel,
         organizations,
@@ -1651,6 +1676,9 @@ export class OsaDataStore {
       announcements: canSeeAllAnnouncements
         ? this.localDb.announcements
         : this.localDb.announcements.filter((a) => a.status === 'Published'),
+      scholarshipPrograms: Array.isArray(this.localDb.scholarshipPrograms)
+        ? this.localDb.scholarshipPrograms
+        : SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p })),
       scholarshipApplications: canSeeAllScholarships
         ? this.localDb.scholarshipApplications
         : user
@@ -1908,6 +1936,113 @@ export class OsaDataStore {
       mimeType: att.mimeType || 'application/octet-stream',
       name: att.name,
     };
+  }
+
+  public async createScholarshipProgram(
+    input: {
+      title: string;
+      badgeLabel?: string;
+      badgeVariant?: ScholarshipProgram['badgeVariant'];
+      deadline?: string;
+      description: string;
+      eligibility: string;
+      requirements: string;
+      downloadLabel?: string;
+    },
+    actor: UserAccount,
+  ): Promise<ScholarshipProgram> {
+    const title = (input.title || '').trim();
+    const description = (input.description || '').trim();
+    const eligibility = (input.eligibility || '').trim();
+    const requirements = (input.requirements || '').trim();
+    if (!title || !description || !eligibility || !requirements) {
+      throw new Error('Title, description, eligibility, and requirements are required.');
+    }
+
+    const allowedVariants = new Set(['success', 'golden', 'neutral']);
+    const program: ScholarshipProgram = {
+      id: `sch-prog-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
+      title,
+      badgeLabel: (input.badgeLabel || 'Open for Application').trim(),
+      badgeVariant: (allowedVariants.has(String(input.badgeVariant))
+        ? input.badgeVariant
+        : 'success') as ScholarshipProgram['badgeVariant'],
+      deadline: (input.deadline || 'Deadline: TBA').trim(),
+      description,
+      eligibility,
+      requirements,
+      downloadLabel: (input.downloadLabel || 'Application Form & Checklist').trim(),
+    };
+
+    if (!Array.isArray(this.localDb.scholarshipPrograms)) {
+      this.localDb.scholarshipPrograms = SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p }));
+    }
+    this.localDb.scholarshipPrograms.unshift(program);
+    this.localDb.settings = { ...this.localDb.settings, scholarshipProgramsInitialized: true };
+    this.saveLocalDb();
+
+    await this.logAuditEvent(
+      `Added scholarship program offer "${program.title}" (${program.badgeLabel} • ${program.deadline})`,
+      actor.fullName,
+      actor.role === 'admin' ? 'OSA Administrator' : 'Scholarship Coordinator',
+    );
+    return { ...program };
+  }
+
+  public async updateScholarshipProgram(
+    id: string,
+    patch: Partial<Omit<ScholarshipProgram, 'id'>>,
+    actor: UserAccount,
+  ): Promise<ScholarshipProgram> {
+    if (!Array.isArray(this.localDb.scholarshipPrograms)) {
+      this.localDb.scholarshipPrograms = SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p }));
+    }
+    const found = this.localDb.scholarshipPrograms.find((p) => p.id === id);
+    if (!found) throw new Error('Scholarship program not found.');
+
+    if (patch.title !== undefined) {
+      if (!patch.title.trim()) throw new Error('Scholarship title cannot be empty.');
+      found.title = patch.title.trim();
+    }
+    if (patch.badgeLabel !== undefined) found.badgeLabel = patch.badgeLabel.trim() || 'Open for Application';
+    if (patch.badgeVariant !== undefined) found.badgeVariant = patch.badgeVariant;
+    if (patch.deadline !== undefined) found.deadline = patch.deadline.trim() || 'Deadline: TBA';
+    if (patch.description !== undefined) {
+      if (!patch.description.trim()) throw new Error('Scholarship description cannot be empty.');
+      found.description = patch.description.trim();
+    }
+    if (patch.eligibility !== undefined) found.eligibility = patch.eligibility.trim();
+    if (patch.requirements !== undefined) found.requirements = patch.requirements.trim();
+    if (patch.downloadLabel !== undefined) {
+      found.downloadLabel = patch.downloadLabel.trim() || 'Application Form & Checklist';
+    }
+
+    this.localDb.settings = { ...this.localDb.settings, scholarshipProgramsInitialized: true };
+    this.saveLocalDb();
+
+    await this.logAuditEvent(
+      `Updated scholarship program offer "${found.title}" (${found.badgeLabel} • ${found.deadline})`,
+      actor.fullName,
+      actor.role === 'admin' ? 'OSA Administrator' : 'Scholarship Coordinator',
+    );
+    return { ...found };
+  }
+
+  public async deleteScholarshipProgram(id: string, actor: UserAccount): Promise<void> {
+    if (!Array.isArray(this.localDb.scholarshipPrograms)) {
+      this.localDb.scholarshipPrograms = SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p }));
+    }
+    const idx = this.localDb.scholarshipPrograms.findIndex((p) => p.id === id);
+    if (idx === -1) throw new Error('Scholarship program not found.');
+    const [removed] = this.localDb.scholarshipPrograms.splice(idx, 1);
+    this.localDb.settings = { ...this.localDb.settings, scholarshipProgramsInitialized: true };
+    this.saveLocalDb();
+
+    await this.logAuditEvent(
+      `Deleted scholarship program offer "${removed.title}"`,
+      actor.fullName,
+      actor.role === 'admin' ? 'OSA Administrator' : 'Scholarship Coordinator',
+    );
   }
 
   public async submitScholarshipApplication(

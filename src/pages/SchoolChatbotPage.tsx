@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useOsa } from '../context/OsaContext';
-import { SCHOLARSHIP_PROGRAMS, triggerTextDownload } from '../data/initialData';
+import { triggerTextDownload } from '../data/initialData';
 import { apiRequest } from '../lib/api';
 import type { KnowledgeCategory, KnowledgeEntry, PageId } from '../types/osa';
 
@@ -127,6 +127,7 @@ export function SchoolChatbotPage() {
     settings,
     enrollments,
     resources,
+    scholarshipPrograms,
     knowledgeBase,
     navigateTo,
     createKnowledgeEntry,
@@ -621,7 +622,7 @@ export function SchoolChatbotPage() {
                 </div>
                 <div className="rounded-md bg-slate-50 border border-slate-200 p-2.5">
                   <div className="text-slate-500">Scholarships</div>
-                  <div className="font-mono text-[16px] font-bold text-slate-900">{SCHOLARSHIP_PROGRAMS.length}</div>
+                  <div className="font-mono text-[16px] font-bold text-slate-900">{scholarshipPrograms.length}</div>
                 </div>
                 <div className="rounded-md bg-slate-50 border border-slate-200 p-2.5">
                   <div className="text-slate-500">Enrollments</div>

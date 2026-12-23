@@ -1,5 +1,4 @@
 import { GoogleGenAI } from '@google/genai';
-import { SCHOLARSHIP_PROGRAMS } from '../src/data/initialData';
 import type { PageId, UserAccount } from '../src/types/osa';
 import type { OsaDataStore } from './store';
 
@@ -276,7 +275,7 @@ export async function handleAssistantQuery(
             status: ap.status,
             adviserEndorsement: ap.adviserEndorsement,
           })),
-          openScholarshipPrograms: SCHOLARSHIP_PROGRAMS.map((p) => ({
+          openScholarshipPrograms: live.scholarshipPrograms.map((p) => ({
             title: p.title,
             deadline: p.deadline,
             eligibility: p.eligibility,
@@ -707,11 +706,11 @@ ${JSON.stringify(liveContext, null, 2)}`;
         `**Live Scholarship Applications (${live.scholarshipApplications.length} visible • ${pending.length} active/pending):**\n${rows.join('\n')}`,
       );
     } else {
-      const progs = SCHOLARSHIP_PROGRAMS.map(
+      const progs = live.scholarshipPrograms.map(
         (p) => `- **${p.title}** (${p.badgeLabel}) — ${p.deadline}`,
       );
       sections.push(
-        `**Available WVSU-CAF Scholarship Programs (${SCHOLARSHIP_PROGRAMS.length}):**\n${progs.join('\n')}\n\nSubmit your application and upload PDF/JPG supporting documents online under **Scholarships**.`,
+        `**Available WVSU-CAF Scholarship Programs (${live.scholarshipPrograms.length}):**\n${progs.join('\n') || 'No scholarship offers currently posted.'}\n\nSubmit your application and upload PDF/JPG supporting documents online under **Scholarships**.`,
       );
     }
   }

@@ -7,6 +7,7 @@ import {
   INITIAL_ID_CLEARANCE_RECORDS,
   INITIAL_ORGANIZATIONS,
   INITIAL_PERSONNEL,
+  SCHOLARSHIP_PROGRAMS,
 } from '../data/initialData';
 import { apiFetchBlob, apiRequest, apiUploadFiles, getStoredToken, setStoredToken } from '../lib/api';
 import type {
@@ -35,6 +36,7 @@ import type {
   ResourceCategory,
   ScholarshipApplication,
   ScholarshipAttachment,
+  ScholarshipProgram,
   ScholarshipStatus,
   StudentOrganization,
   SystemSettings,
@@ -46,6 +48,7 @@ interface OsaDataState {
   backend: BackendStatus;
   settings: SystemSettings;
   announcements: AnnouncementItem[];
+  scholarshipPrograms: ScholarshipProgram[];
   scholarshipApplications: ScholarshipApplication[];
   personnel: PersonnelMember[];
   organizations: StudentOrganization[];
@@ -75,6 +78,7 @@ const DEFAULT_DATA: OsaDataState = {
   backend: { mode: 'local', supabaseConfigured: false },
   settings: DEFAULT_SETTINGS,
   announcements: INITIAL_ANNOUNCEMENTS,
+  scholarshipPrograms: SCHOLARSHIP_PROGRAMS,
   scholarshipApplications: [],
   personnel: INITIAL_PERSONNEL,
   organizations: INITIAL_ORGANIZATIONS,
@@ -161,6 +165,12 @@ interface OsaContextValue extends OsaDataState {
 
   // OSA domain mutations
   addAnnouncement: (item: Omit<AnnouncementItem, 'id' | 'date'>) => Promise<void>;
+  createScholarshipProgram: (payload: Omit<ScholarshipProgram, 'id'>) => Promise<ScholarshipProgram>;
+  updateScholarshipProgram: (
+    id: string,
+    patch: Partial<Omit<ScholarshipProgram, 'id'>>,
+  ) => Promise<ScholarshipProgram>;
+  deleteScholarshipProgram: (id: string) => Promise<void>;
   submitScholarshipApplication: (payload: {
     studentId: string;
     applicantName: string;
@@ -523,6 +533,29 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
     await refreshData();
   };
 
+  const createScholarshipProgram: OsaContextValue['createScholarshipProgram'] = async (payload) => {
+    const res = await apiRequest<{ program: ScholarshipProgram }>('/api/scholarship-programs', {
+      method: 'POST',
+      body: payload,
+    });
+    await refreshData();
+    return res.program;
+  };
+
+  const updateScholarshipProgram: OsaContextValue['updateScholarshipProgram'] = async (id, patch) => {
+    const res = await apiRequest<{ program: ScholarshipProgram }>(
+      `/api/scholarship-programs/${encodeURIComponent(id)}`,
+      { method: 'PATCH', body: patch },
+    );
+    await refreshData();
+    return res.program;
+  };
+
+  const deleteScholarshipProgram = async (id: string) => {
+    await apiRequest(`/api/scholarship-programs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await refreshData();
+  };
+
   const submitScholarshipApplication: OsaContextValue['submitScholarshipApplication'] = async (payload) => {
     let attachments: ScholarshipAttachment[] = [];
     if (payload.rawFiles && payload.rawFiles.length > 0) {
@@ -865,6 +898,9 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
         deleteAdminUser,
         updateSystemSettings,
         addAnnouncement,
+        createScholarshipProgram,
+        updateScholarshipProgram,
+        deleteScholarshipProgram,
         submitScholarshipApplication,
         openScholarshipAttachment,
         updateScholarshipStatus,

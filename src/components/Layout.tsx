@@ -29,7 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { useOsa } from '../context/OsaContext';
-import { ASSETS, SCHOLARSHIP_PROGRAMS } from '../data/initialData';
+import { ASSETS } from '../data/initialData';
 import type { PageId } from '../types/osa';
 import { OsaAssistantWidget } from './OsaAssistantWidget';
 
@@ -78,6 +78,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     pendingAnchor,
     navigateTo,
     announcements,
+    scholarshipPrograms,
     organizations,
     personnel,
     notifications,
@@ -226,7 +227,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         page: 'home' as PageId,
         anchor: 'announcements',
       })),
-      ...SCHOLARSHIP_PROGRAMS.map((s) => ({
+      ...scholarshipPrograms.map((s) => ({
         id: s.id,
         title: s.title,
         subtitle: `${s.deadline} — ${s.eligibility}`,

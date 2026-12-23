@@ -226,3 +226,14 @@ CREATE TABLE dbo.osa_file_blobs (
   uploaded_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
 GO
+
+IF OBJECT_ID('dbo.osa_scholarship_programs', 'U') IS NULL
+CREATE TABLE dbo.osa_scholarship_programs (
+  id NVARCHAR(120) NOT NULL PRIMARY KEY,
+  title NVARCHAR(350) NOT NULL,
+  badge_label NVARCHAR(120) NOT NULL,
+  deadline NVARCHAR(120) NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  payload_json NVARCHAR(MAX) NOT NULL
+);
+GO

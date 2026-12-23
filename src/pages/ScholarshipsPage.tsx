@@ -1,22 +1,29 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Award,
   Check,
+  CheckCircle2,
   Download,
   ExternalLink,
   FileText,
+  Loader2,
   Paperclip,
+  Pencil,
+  Plus,
   Save,
+  Search,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { useOsa } from '../context/OsaContext';
-import {
-  buildOfficialFormTemplate,
-  SCHOLARSHIP_PROGRAMS,
-  triggerTextDownload,
-} from '../data/initialData';
-import type { ScholarshipAttachment, ScholarshipStatus } from '../types/osa';
+import { buildOfficialFormTemplate, triggerTextDownload } from '../data/initialData';
+import type {
+  ScholarshipAttachment,
+  ScholarshipProgram,
+  ScholarshipStatus,
+} from '../types/osa';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -52,7 +59,12 @@ export function ScholarshipsPage() {
     navigateTo,
     currentUser,
     hasPermission,
+    settings,
+    scholarshipPrograms,
     scholarshipApplications,
+    createScholarshipProgram,
+    updateScholarshipProgram,
+    deleteScholarshipProgram,
     submitScholarshipApplication,
     openScholarshipAttachment,
     updateScholarshipStatus,
@@ -62,6 +74,23 @@ export function ScholarshipsPage() {
   const [activeTab, setActiveTab] = useState<SchTab>('browse');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Scholarship Programs CRUD state
+  const [programSearch, setProgramSearch] = useState('');
+  const [offerModalOpen, setOfferModalOpen] = useState(false);
+  const [editingOffer, setEditingOffer] = useState<ScholarshipProgram | null>(null);
+  const [offerTitle, setOfferTitle] = useState('');
+  const [offerBadgeLabel, setOfferBadgeLabel] = useState('Open for Application');
+  const [offerBadgeVariant, setOfferBadgeVariant] = useState<ScholarshipProgram['badgeVariant']>('success');
+  const [offerDeadline, setOfferDeadline] = useState('');
+  const [offerDescription, setOfferDescription] = useState('');
+  const [offerEligibility, setOfferEligibility] = useState('');
+  const [offerRequirements, setOfferRequirements] = useState('');
+  const [offerDownloadLabel, setOfferDownloadLabel] = useState('Application Form & Checklist');
+  const [savingOffer, setSavingOffer] = useState(false);
+  const [deletingOffer, setDeletingOffer] = useState<ScholarshipProgram | null>(null);
+  const [deletingOfferBusy, setDeletingOfferBusy] = useState(false);
+  const [offerFeedback, setOfferFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
   // Application form state (pre-filled for logged-in students)
   const [studentId, setStudentId] = useState(currentUser?.studentId || '');
   const [applicantName, setApplicantName] = useState(currentUser?.fullName || '');
@@ -70,7 +99,109 @@ export function ScholarshipsPage() {
       ? `${currentUser.programOrDepartment}${currentUser.yearLevel ? ` — ${currentUser.yearLevel}` : ''}`
       : 'BS Agriculture — 2nd Year',
   );
-  const [scholarshipName, setScholarshipName] = useState('CHED Tertiary Education Subsidy (TES)');
+  const [scholarshipName, setScholarshipName] = useState(
+    scholarshipPrograms[0]?.title || 'CHED Tertiary Education Subsidy (TES)',
+  );
+
+  useEffect(() => {
+    if (
+      scholarshipPrograms.length > 0 &&
+      !scholarshipPrograms.some((p) => p.title === scholarshipName)
+    ) {
+      setScholarshipName(scholarshipPrograms[0].title);
+    }
+  }, [scholarshipPrograms, scholarshipName]);
+
+  const visiblePrograms = useMemo(() => {
+    const q = programSearch.trim().toLowerCase();
+    if (!q) return scholarshipPrograms;
+    return scholarshipPrograms.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.badgeLabel.toLowerCase().includes(q) ||
+        p.deadline.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.eligibility.toLowerCase().includes(q) ||
+        p.requirements.toLowerCase().includes(q),
+    );
+  }, [scholarshipPrograms, programSearch]);
+
+  const showOfferToast = (type: 'success' | 'error', text: string) => {
+    setOfferFeedback({ type, text });
+    setTimeout(() => {
+      setOfferFeedback((curr) => (curr?.text === text ? null : curr));
+    }, 5000);
+  };
+
+  const openAddOfferModal = () => {
+    setEditingOffer(null);
+    setOfferTitle('');
+    setOfferBadgeLabel('Open for Application');
+    setOfferBadgeVariant('success');
+    setOfferDeadline('Deadline: TBA');
+    setOfferDescription('');
+    setOfferEligibility('');
+    setOfferRequirements('');
+    setOfferDownloadLabel('Application Form & Checklist');
+    setOfferModalOpen(true);
+  };
+
+  const openEditOfferModal = (prog: ScholarshipProgram) => {
+    setEditingOffer(prog);
+    setOfferTitle(prog.title);
+    setOfferBadgeLabel(prog.badgeLabel);
+    setOfferBadgeVariant(prog.badgeVariant);
+    setOfferDeadline(prog.deadline);
+    setOfferDescription(prog.description);
+    setOfferEligibility(prog.eligibility);
+    setOfferRequirements(prog.requirements);
+    setOfferDownloadLabel(prog.downloadLabel);
+    setOfferModalOpen(true);
+  };
+
+  const handleSaveOffer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingOffer(true);
+    try {
+      const payload = {
+        title: offerTitle.trim(),
+        badgeLabel: offerBadgeLabel.trim() || 'Open for Application',
+        badgeVariant: offerBadgeVariant,
+        deadline: offerDeadline.trim() || 'Deadline: TBA',
+        description: offerDescription.trim(),
+        eligibility: offerEligibility.trim(),
+        requirements: offerRequirements.trim(),
+        downloadLabel: offerDownloadLabel.trim() || 'Application Form & Checklist',
+      };
+      if (editingOffer) {
+        const updated = await updateScholarshipProgram(editingOffer.id, payload);
+        showOfferToast('success', `Updated scholarship offer "${updated.title}".`);
+      } else {
+        const created = await createScholarshipProgram(payload);
+        showOfferToast('success', `Added new scholarship offer "${created.title}" — now live for students!`);
+      }
+      setOfferModalOpen(false);
+      setEditingOffer(null);
+    } catch (err: any) {
+      showOfferToast('error', err?.message || 'Unable to save scholarship program.');
+    } finally {
+      setSavingOffer(false);
+    }
+  };
+
+  const handleConfirmDeleteOffer = async () => {
+    if (!deletingOffer) return;
+    setDeletingOfferBusy(true);
+    try {
+      await deleteScholarshipProgram(deletingOffer.id);
+      showOfferToast('success', `Deleted scholarship offer "${deletingOffer.title}".`);
+      setDeletingOffer(null);
+    } catch (err: any) {
+      showOfferToast('error', err?.message || 'Unable to delete scholarship offer.');
+    } finally {
+      setDeletingOfferBusy(false);
+    }
+  };
   const [selectedRawFiles, setSelectedRawFiles] = useState<File[]>([]);
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [submittingApp, setSubmittingApp] = useState(false);
@@ -284,7 +415,7 @@ export function ScholarshipsPage() {
             })}
           </div>
           <span className="font-body text-label-md text-on-surface-variant">
-            Academic Year 2026–2027 • Second Semester
+            {settings.currentAcademicYear} • {settings.currentSemester}
           </span>
         </div>
       </section>
@@ -293,14 +424,66 @@ export function ScholarshipsPage() {
       {activeTab === 'browse' && (
         <section className="py-section-sm lg:py-section-lg bg-surface">
           <div className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-xl">
-            <div className="flex flex-col gap-gutter-xs">
-              <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
-                Available Scholarship Programs
-              </h2>
-              <p className="font-body text-body-lg text-on-surface-variant max-w-prose">
-                Review eligibility criteria, benefits, documentary requirements, and filing deadlines before submitting your online application.
-              </p>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="flex flex-col gap-gutter-xs">
+                <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
+                  Available Scholarship Programs ({scholarshipPrograms.length})
+                </h2>
+                <p className="font-body text-body-lg text-on-surface-variant max-w-prose">
+                  Review eligibility criteria, benefits, documentary requirements, and filing deadlines before submitting your online application.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={programSearch}
+                    onChange={(e) => setProgramSearch(e.target.value)}
+                    placeholder="Search scholarship offers..."
+                    className="w-full h-10 pl-9 pr-3 rounded-md border border-slate-200 bg-white text-[13px] text-slate-800 placeholder:text-slate-400 focus:border-[#0B2E21] focus:outline-none"
+                  />
+                </div>
+                {canCoordinateScholarships && (
+                  <button
+                    type="button"
+                    onClick={openAddOfferModal}
+                    className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-[#0B2E21] hover:bg-[#144432] text-white text-[13px] font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-4 h-4 text-[#E8B93C]" />
+                    <span>Add Scholarship Offer</span>
+                  </button>
+                )}
+              </div>
             </div>
+
+            {offerFeedback && (
+              <div
+                className={`rounded-md border px-4 py-3 text-[13px] font-medium flex items-center justify-between gap-3 ${
+                  offerFeedback.type === 'success'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : 'bg-rose-50 border-rose-200 text-rose-900'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {offerFeedback.type === 'success' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 text-rose-700 shrink-0" />
+                  )}
+                  <span>{offerFeedback.text}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOfferFeedback(null)}
+                  className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                  aria-label="Dismiss notice"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
 
             {downloadNotice && (
               <div className="bg-success-container text-on-success-container border border-success rounded-md p-gutter-md flex items-center gap-gutter-sm">
@@ -311,66 +494,108 @@ export function ScholarshipsPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
-              {SCHOLARSHIP_PROGRAMS.map((sch) => (
-                <article
-                  key={sch.id}
-                  className="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-md"
-                >
-                  <div className="flex flex-col gap-gutter-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-                      <span
-                        role="status"
-                        className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-body text-label-md ${
-                          sch.badgeVariant === 'success'
-                            ? 'bg-success-container text-on-success-container'
-                            : sch.badgeVariant === 'golden'
-                            ? 'bg-golden-tint text-on-secondary-container'
-                            : 'bg-surface-variant text-primary'
-                        }`}
-                      >
-                        {sch.badgeLabel}
-                      </span>
-                      <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                        {sch.deadline}
-                      </span>
+            {visiblePrograms.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-lg p-10 text-center flex flex-col items-center gap-3">
+                <Award className="w-8 h-8 text-slate-300" />
+                <p className="text-[14px] font-medium text-slate-700">
+                  No scholarship offers match your search.
+                </p>
+                {canCoordinateScholarships && (
+                  <button
+                    type="button"
+                    onClick={openAddOfferModal}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#0B2E21] hover:bg-[#144432] text-white text-[12.5px] font-semibold cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4 text-[#E8B93C]" />
+                    <span>Add Scholarship Offer</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+                {visiblePrograms.map((sch) => (
+                  <article
+                    key={sch.id}
+                    className="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-md"
+                  >
+                    <div className="flex flex-col gap-gutter-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+                        <span
+                          role="status"
+                          className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-body text-label-md ${
+                            sch.badgeVariant === 'success'
+                              ? 'bg-success-container text-on-success-container'
+                              : sch.badgeVariant === 'golden'
+                              ? 'bg-golden-tint text-on-secondary-container'
+                              : 'bg-surface-variant text-primary'
+                          }`}
+                        >
+                          {sch.badgeLabel}
+                        </span>
+                        <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                          {sch.deadline}
+                        </span>
+                      </div>
+                      <h3 className="font-headline text-headline-md text-primary">{sch.title}</h3>
+                      <p className="font-body text-body-md text-on-surface-variant">{sch.description}</p>
+                      <div className="pt-gutter-xs flex flex-col gap-gutter-xs font-body text-body-md text-on-surface">
+                        <p>
+                          <strong className="text-primary">Eligibility:</strong> {sch.eligibility}
+                        </p>
+                        <p>
+                          <strong className="text-primary">Requirements:</strong> {sch.requirements}
+                        </p>
+                      </div>
                     </div>
-                    <h3 className="font-headline text-headline-md text-primary">{sch.title}</h3>
-                    <p className="font-body text-body-md text-on-surface-variant">{sch.description}</p>
-                    <div className="pt-gutter-xs flex flex-col gap-gutter-xs font-body text-body-md text-on-surface">
-                      <p>
-                        <strong className="text-primary">Eligibility:</strong> {sch.eligibility}
-                      </p>
-                      <p>
-                        <strong className="text-primary">Requirements:</strong> {sch.requirements}
-                      </p>
-                    </div>
-                  </div>
-                  <footer className="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectScholarship(sch.title)}
-                      className="inline-flex items-center justify-center gap-gutter-xs h-10 bg-primary text-on-primary hover:bg-primary-container px-gutter-md rounded font-body text-label-lg transition-colors duration-150 cursor-pointer"
-                    >
-                      <span>Apply Online</span>
-                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                        arrow_forward
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadForm(sch.downloadLabel, sch.title)}
-                      className="inline-flex items-center gap-gutter-xs font-body text-label-lg text-primary hover:underline cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                        download
-                      </span>
-                      <span>{sch.downloadLabel}</span>
-                    </button>
-                  </footer>
-                </article>
-              ))}
-            </div>
+                    <footer className="pt-gutter-md border-t border-outline-variant flex flex-col gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectScholarship(sch.title)}
+                          className="inline-flex items-center justify-center gap-gutter-xs h-10 bg-primary text-on-primary hover:bg-primary-container px-gutter-md rounded font-body text-label-lg transition-colors duration-150 cursor-pointer"
+                        >
+                          <span>Apply Online</span>
+                          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                            arrow_forward
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadForm(sch.downloadLabel, sch.title)}
+                          className="inline-flex items-center gap-gutter-xs font-body text-label-lg text-primary hover:underline cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                            download
+                          </span>
+                          <span>{sch.downloadLabel}</span>
+                        </button>
+                      </div>
+
+                      {canCoordinateScholarships && (
+                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                          <button
+                            type="button"
+                            onClick={() => openEditOfferModal(sch)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#0B2E21] text-[12px] font-semibold text-slate-700 hover:text-[#0B2E21] transition-colors cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>Edit Offer</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingOffer(sch)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[12px] font-semibold text-rose-700 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      )}
+                    </footer>
+                  </article>
+                ))}
+              </div>
+            )}
 
             {/* Online Scholarship Application Form */}
             <div
@@ -434,7 +659,7 @@ export function ScholarshipsPage() {
                     onChange={(e) => setScholarshipName(e.target.value)}
                     className="w-full rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                   >
-                    {SCHOLARSHIP_PROGRAMS.map((p) => (
+                    {scholarshipPrograms.map((p) => (
                       <option key={p.id} value={p.title}>
                         {p.title}
                       </option>
@@ -876,6 +1101,232 @@ export function ScholarshipsPage() {
             </div>
           </div>
         </section>
+      )}
+
+      {/* ADD / EDIT SCHOLARSHIP OFFER MODAL */}
+      {offerModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sch-offer-modal-title"
+        >
+          <div className="bg-white border border-slate-200 rounded-xl shadow-xl w-full max-w-xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div className="px-5 py-4 bg-[#0B2E21] text-white flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2">
+                <Award className="w-4 h-4 text-[#E8B93C]" />
+                <h3 id="sch-offer-modal-title" className="text-[15px] font-bold">
+                  {editingOffer ? 'Edit Scholarship Offer' : 'Add New Scholarship Offer'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOfferModalOpen(false)}
+                className="p-1 rounded text-white/75 hover:text-white hover:bg-white/10 cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveOffer} className="p-5 overflow-y-auto flex flex-col gap-3.5">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="sch-offer-title" className="text-[12.5px] font-semibold text-slate-800">
+                  Scholarship Program Title *
+                </label>
+                <input
+                  id="sch-offer-title"
+                  type="text"
+                  required
+                  value={offerTitle}
+                  onChange={(e) => setOfferTitle(e.target.value)}
+                  placeholder="e.g., DOST-SEI Undergraduate Agriculture Scholarship"
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13.5px] text-slate-900 focus:border-[#0B2E21] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="sch-offer-badge" className="text-[12.5px] font-semibold text-slate-800">
+                    Status Badge *
+                  </label>
+                  <input
+                    id="sch-offer-badge"
+                    type="text"
+                    required
+                    value={offerBadgeLabel}
+                    onChange={(e) => setOfferBadgeLabel(e.target.value)}
+                    placeholder="Open for Application"
+                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0B2E21] focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="sch-offer-variant" className="text-[12.5px] font-semibold text-slate-800">
+                    Badge Color
+                  </label>
+                  <select
+                    id="sch-offer-variant"
+                    value={offerBadgeVariant}
+                    onChange={(e) =>
+                      setOfferBadgeVariant(e.target.value as ScholarshipProgram['badgeVariant'])
+                    }
+                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0B2E21] focus:outline-none"
+                  >
+                    <option value="success">Green (Open / Active)</option>
+                    <option value="golden">Gold (Merit / Special)</option>
+                    <option value="neutral">Slate (Partner / Closed)</option>
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="sch-offer-deadline" className="text-[12.5px] font-semibold text-slate-800">
+                    Filing Deadline *
+                  </label>
+                  <input
+                    id="sch-offer-deadline"
+                    type="text"
+                    required
+                    value={offerDeadline}
+                    onChange={(e) => setOfferDeadline(e.target.value)}
+                    placeholder="Deadline: Mar 15, 2027"
+                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0B2E21] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label htmlFor="sch-offer-desc" className="text-[12.5px] font-semibold text-slate-800">
+                  Program Overview / Benefits *
+                </label>
+                <textarea
+                  id="sch-offer-desc"
+                  rows={2}
+                  required
+                  value={offerDescription}
+                  onChange={(e) => setOfferDescription(e.target.value)}
+                  placeholder="Describe grant coverage, stipend benefits, and sponsoring agency..."
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0B2E21] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label htmlFor="sch-offer-elig" className="text-[12.5px] font-semibold text-slate-800">
+                  Eligibility Criteria *
+                </label>
+                <textarea
+                  id="sch-offer-elig"
+                  rows={2}
+                  required
+                  value={offerEligibility}
+                  onChange={(e) => setOfferEligibility(e.target.value)}
+                  placeholder="Who may apply (GWA, degree programs, residency, financial criteria)..."
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0B2E21] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label htmlFor="sch-offer-req" className="text-[12.5px] font-semibold text-slate-800">
+                  Documentary Requirements *
+                </label>
+                <textarea
+                  id="sch-offer-req"
+                  rows={2}
+                  required
+                  value={offerRequirements}
+                  onChange={(e) => setOfferRequirements(e.target.value)}
+                  placeholder="e.g., Certificate of Registration (COR), Certified Grade Slip, Barangay Indigency..."
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0B2E21] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label htmlFor="sch-offer-dl" className="text-[12.5px] font-semibold text-slate-800">
+                  Downloadable Form / Checklist Label
+                </label>
+                <input
+                  id="sch-offer-dl"
+                  type="text"
+                  value={offerDownloadLabel}
+                  onChange={(e) => setOfferDownloadLabel(e.target.value)}
+                  placeholder="Application Form & Checklist"
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0B2E21] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setOfferModalOpen(false)}
+                  className="px-4 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-semibold text-slate-700 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingOffer}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#0B2E21] hover:bg-[#144432] disabled:opacity-60 text-white text-[13px] font-semibold cursor-pointer"
+                >
+                  {savingOffer && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{editingOffer ? 'Save Changes' : 'Add Scholarship Offer'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE SCHOLARSHIP OFFER CONFIRMATION MODAL */}
+      {deletingOffer && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sch-delete-modal-title"
+        >
+          <div className="bg-white border border-slate-200 rounded-xl shadow-xl w-full max-w-md overflow-hidden">
+            <div className="px-5 py-4 bg-rose-800 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Trash2 className="w-4 h-4" />
+                <h3 id="sch-delete-modal-title" className="text-[15px] font-bold">
+                  Delete Scholarship Offer
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeletingOffer(null)}
+                className="p-1 rounded text-white/75 hover:text-white cursor-pointer"
+                aria-label="Close confirmation"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 flex flex-col gap-4">
+              <p className="text-[13.5px] text-slate-700 leading-relaxed">
+                Are you sure you want to remove{' '}
+                <strong className="text-slate-900">{deletingOffer.title}</strong> from the Available Scholarship Programs? Existing student applications already submitted for this program will remain preserved in the tracker.
+              </p>
+              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setDeletingOffer(null)}
+                  className="px-4 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-semibold text-slate-700 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deletingOfferBusy}
+                  onClick={() => void handleConfirmDeleteOffer()}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-rose-700 hover:bg-rose-800 disabled:opacity-60 text-white text-[13px] font-semibold cursor-pointer"
+                >
+                  {deletingOfferBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>Delete Permanently</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

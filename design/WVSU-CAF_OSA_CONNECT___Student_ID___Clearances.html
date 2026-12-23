@@ -1,0 +1,811 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student ID Services &amp; Clearances — WVSU-CAF OSA CONNECT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="525ca6d6da8854b0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#002E1C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#14452F',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#785A00',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FDC425',
+        'on-secondary-container': '#251A00',
+        'tertiary': '#44191B',
+        'on-tertiary': '#FFFFFF',
+        'background': '#F8FAF9',
+        'on-background': '#191C1C',
+        'surface': '#F8FAF9',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F4F3',
+        'surface-container': '#ECEEED',
+        'surface-container-high': '#E6E9E8',
+        'surface-container-highest': '#E1E3E2',
+        'on-surface': '#191C1C',
+        'surface-variant': '#DCE5DD',
+        'on-surface-variant': '#414943',
+        'outline': '#717973',
+        'outline-variant': '#C0C9C1',
+        'forest-green': '#14452F',
+        'golden-yellow': '#F7BE1D',
+        'golden-tint': '#FFEFD3',
+        'success': '#1B6E3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#C9FDDD',
+        'on-success-container': '#002113',
+        'warning': '#967200',
+        'on-warning': '#070707',
+        'warning-container': '#FFDF9A',
+        'on-warning-container': '#251A00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '40px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Gelasio"', 'sans-serif'],
+        'headline': ['"Gelasio"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Institutional Bar -->
+    <div class="bg-primary text-on-primary border-b border-primary-container">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-golden-yellow text-title-md" aria-hidden="true">account_balance</span>
+          <span class="font-body text-label-md text-on-primary" data-design-text-token="label-md">
+            West Visayas State University — College of Agriculture and Forestry (Lambunao, Iloilo)
+          </span>
+        </div>
+        <div class="hidden md:flex items-center gap-gutter-md">
+          <span class="font-body text-label-md text-golden-tint" data-design-text-token="label-md">
+            Empowering Students, Enriching Lives, Building Future Leaders.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Header & Primary Navigation -->
+    <header class="sticky top-0 z-40 bg-surface-container-lowest border-b border-outline-variant shadow-sm">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <!-- Brand Mark -->
+        <a href="../homepage/Homepage.html" class="flex items-center gap-gutter-sm min-w-0 flex-1">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtY2jMwmW8FO6YPighXquJRYGasXzaJppPPEQfapEkPyFT6kUArry_T1FDSjpe-kS0hBynXltwRgefPO-EqwqP17RUUYFGKBsjPyaHXYE-FIsSuzuhbmizrfl-5p5LGZcaio9grqAbAepPw6CxMy0hqGRklqn9SITAJWhOQMvXqV7beLH__XvrGmTX1Bif8Rn_JKT9qJPVSHm8UA8H9MhLTQOaqA_tKuIbXTU3N_bxWHTu8HgprqClJ7Q" alt="WVSU College of Agriculture and Forestry Official Seal" class="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full shrink-0" data-stitch-original-src="54e8d133492aaa17===../../uploads/caf-logo-clean-945747.png">
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-primary leading-tight truncate" data-design-text-token="title-md">
+              WVSU-CAF OSA CONNECT
+            </span>
+            <span class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">
+              Office of Student Affairs
+            </span>
+          </div>
+        </a>
+
+        <!-- Global Search & Portal Actions -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="search-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search site" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+
+          <a href="../student-portal/StudentPortal.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs h-10 bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-gutter-md rounded font-body text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg">Student Portal</span>
+          </a>
+
+          <a href="../admin-dashboard/AdminDashboard.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs h-10 bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-gutter-md rounded font-body text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="label-lg">Administrator Login</span>
+          </a>
+
+          <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Row -->
+      <nav aria-label="Primary Navigation" class="hidden lg:block border-t border-outline-variant bg-surface-container-low">
+        <div class="max-w-7xl mx-auto px-page-margin flex items-center justify-between gap-gutter-sm overflow-x-auto">
+          <div class="flex items-center gap-gutter-xs">
+            <a href="../homepage/Homepage.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+            <a href="../about-osa/AboutOSA.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">About OSA</a>
+            <a href="../student-services/StudentServices.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-primary border-b-2 border-primary whitespace-nowrap" data-design-text-token="label-lg">Student Services</a>
+            <a href="../scholarships/ScholarshipManagement.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Scholarships</a>
+            <a href="../organizations/OrganizationManagement.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Organizations</a>
+            <a href="../dormitory/DormitoryManagement.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Dormitory</a>
+            <a href="../homepage/Homepage.html#activities" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Activities</a>
+            <a href="../downloads/DownloadsCenter.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Downloads</a>
+            <a href="../homepage/Homepage.html#announcements" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Announcements</a>
+            <a href="../contact/ContactUs.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Contact Us</a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Collapsible Site-Wide Search Panel -->
+      <div id="site-search-panel" hidden class="border-t border-outline-variant bg-surface-container-lowest py-gutter-md">
+        <div class="max-w-3xl mx-auto px-gutter-md flex items-center gap-gutter-sm">
+          <div class="relative flex-1 flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+            <input id="global-search-input" type="search" placeholder="Search ID procedures, off-campus permits, or reference numbers..." class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md pl-10 pr-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <button id="close-search-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-body text-label-lg">
+            <span data-design-text-token="label-lg">Close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-nav-drawer" hidden aria-label="Mobile Navigation" class="lg:hidden border-t border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <a href="../homepage/Homepage.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Home</a>
+          <a href="../about-osa/AboutOSA.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">About OSA</a>
+          <a href="../student-services/StudentServices.html" class="px-gutter-sm py-gutter-sm rounded bg-surface-variant text-primary font-body text-label-lg" data-design-text-token="label-lg">Student Services</a>
+          <a href="../scholarships/ScholarshipManagement.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Scholarships</a>
+          <a href="../organizations/OrganizationManagement.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Organizations</a>
+          <a href="../dormitory/DormitoryManagement.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Dormitory</a>
+          <a href="../downloads/DownloadsCenter.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Downloads</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="id-clearances-main" class="flex-1">
+
+      <!-- Page Header Banner -->
+      <section class="bg-primary text-on-primary border-b border-primary-container">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-xs text-golden-yellow font-body text-label-md">
+            <a href="../homepage/Homepage.html" class="hover:underline" data-design-text-token="label-md">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="../student-services/StudentServices.html" class="hover:underline" data-design-text-token="label-md">Student Services</a>
+            <span aria-hidden="true">/</span>
+            <span data-design-text-token="label-md">ID &amp; Clearances</span>
+          </div>
+
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+            <div class="max-w-3xl flex flex-col gap-gutter-sm">
+              <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-primary text-balance" data-design-text-token="display-lg">
+                Student ID Services &amp; Clearances
+              </h1>
+              <p class="font-body text-body-lg text-golden-tint max-w-prose text-pretty" data-design-text-token="body-lg">
+                Apply for new or replacement university IDs, file off-campus academic activity permits, and track your clearance status online.
+              </p>
+            </div>
+
+            <div class="bg-primary-container border border-outline-variant rounded-md p-gutter-md flex items-center gap-gutter-md shrink-0">
+              <div class="w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">badge</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-body text-label-md text-golden-yellow" data-design-text-token="label-md">Student Services Coordinator</span>
+                <span class="font-body text-body-md text-on-primary" data-design-text-token="body-md">Jhon Sthephen L. Larroza • cafosa@wvsu.edu.ph</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive 3-Tab Navigation -->
+      <section class="bg-surface-container-low border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-sm flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="ID and Clearance Workflows">
+          <button type="button" role="tab" aria-selected="true" data-tab-target="tab-student-id" class="idc-tab-btn px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-body text-label-lg inline-flex items-center gap-gutter-xs transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
+            <span>Student ID Services</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-tab-target="tab-permits" class="idc-tab-btn px-gutter-md py-gutter-sm rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary font-body text-label-lg inline-flex items-center gap-gutter-xs transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment_turned_in</span>
+            <span>Off-Campus Permits &amp; Clearances</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-tab-target="tab-status" class="idc-tab-btn px-gutter-md py-gutter-sm rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary font-body text-label-lg inline-flex items-center gap-gutter-xs transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span>Application Status Monitor</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tab 1: Student ID Services -->
+      <section id="tab-student-id" class="idc-tab-panel py-section-sm lg:py-section-lg bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+
+          <!-- Left Column: Procedures & Requirements -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-md text-secondary uppercase tracking-wider" data-design-text-token="label-md">ID Issuance Guide</span>
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary" data-design-text-token="headline-lg">
+                Procedures &amp; Requirements
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Prepare the required documents below before submitting your online ID request. Claiming is handled at the OSA Counter, Barangay Jayobo, Lambunao, Iloilo.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-headline text-title-md text-primary" data-design-text-token="title-md">New Student ID (Freshmen / Transferees)</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-variant text-primary font-body text-label-sm" data-design-text-token="label-sm">No Fee</span>
+                </div>
+                <ul class="list-disc pl-5 font-body text-body-md text-on-surface-variant flex flex-col gap-gutter-xs">
+                  <li data-design-text-token="body-md">Official Certificate of Registration (COR) for current semester</li>
+                  <li data-design-text-token="body-md">1x1 recent ID photo (white background, formal attire)</li>
+                  <li data-design-text-token="body-md">On-site photo capture and signature validation at OSA Window 1</li>
+                </ul>
+              </div>
+
+              <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-headline text-title-md text-primary" data-design-text-token="title-md">Replacement (Damaged / Faded ID)</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm" data-design-text-token="label-sm">Surrender Old ID</span>
+                </div>
+                <ul class="list-disc pl-5 font-body text-body-md text-on-surface-variant flex flex-col gap-gutter-xs">
+                  <li data-design-text-token="body-md">Surrender the damaged or unreadable University ID card</li>
+                  <li data-design-text-token="body-md">Current Certificate of Registration (COR)</li>
+                  <li data-design-text-token="body-md">Accomplished ID Replacement Form</li>
+                </ul>
+              </div>
+
+              <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-headline text-title-md text-primary" data-design-text-token="title-md">Lost ID Replacement</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container font-body text-label-sm" data-design-text-token="label-sm">Affidavit Required</span>
+                </div>
+                <ul class="list-disc pl-5 font-body text-body-md text-on-surface-variant flex flex-col gap-gutter-xs">
+                  <li data-design-text-token="body-md">Notarized Affidavit of Loss</li>
+                  <li data-design-text-token="body-md">Official Receipt of replacement fee from the Campus Cashier</li>
+                  <li data-design-text-token="body-md">Current Certificate of Registration (COR)</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg text-primary shrink-0" aria-hidden="true">schedule</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-lg text-primary" data-design-text-token="label-lg">Claiming &amp; Validation Schedule</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                  Monday – Friday, 8:00 AM – 5:00 PM • Processing takes 3–5 working days after document verification.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Online Student ID Request Form -->
+          <div class="lg:col-span-7">
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="border-b border-outline-variant pb-gutter-md flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary" data-design-text-token="headline-lg">
+                  Online Student ID Request
+                </h2>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                  Submit your application details to receive a queue reference number and schedule your OSA counter verification.
+                </p>
+              </div>
+
+              <div id="id-form-feedback" hidden class="bg-success-container text-on-success-container border border-success rounded-md p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">check_circle</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg" data-design-text-token="label-lg">Student ID Request Logged</span>
+                  <span id="id-form-feedback-msg" class="font-body text-body-md" data-design-text-token="body-md"></span>
+                </div>
+              </div>
+
+              <form id="student-id-form" class="flex flex-col gap-gutter-md">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="id-student-name" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Full Name</label>
+                    <input id="id-student-name" type="text" required placeholder="e.g., Juan Dela Cruz" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="id-student-number" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Student ID Number</label>
+                    <input id="id-student-number" type="text" required placeholder="e.g., 2026-CAF-0142" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-mono text-mono-sm px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <label for="id-program" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Degree Program &amp; Year</label>
+                    <select id="id-program" required class="w-full max-w-full min-w-0 rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                      <option value>Select program...</option>
+                      <option value="BS Agriculture — 1st Year">BS Agriculture — 1st Year</option>
+                      <option value="BS Agriculture — 2nd Year">BS Agriculture — 2nd Year</option>
+                      <option value="BS Agriculture — 3rd Year">BS Agriculture — 3rd Year</option>
+                      <option value="BS Agriculture — 4th Year">BS Agriculture — 4th Year</option>
+                      <option value="BS Forestry — 1st Year">BS Forestry — 1st Year</option>
+                      <option value="BS Forestry — 2nd Year">BS Forestry — 2nd Year</option>
+                      <option value="BS Forestry — 3rd Year">BS Forestry — 3rd Year</option>
+                      <option value="BS Forestry — 4th Year">BS Forestry — 4th Year</option>
+                    </select>
+                  </div>
+
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <label for="id-request-type" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Request Category</label>
+                    <select id="id-request-type" required class="w-full max-w-full min-w-0 rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                      <option value="New Student ID">New Student ID</option>
+                      <option value="Replacement (Damaged ID)">Replacement (Damaged ID)</option>
+                      <option value="Lost ID Replacement">Lost ID Replacement</option>
+                      <option value="Semester Sticker Validation">Semester Sticker Validation</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="id-notes" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Additional Details / Preferred Counter Visit</label>
+                  <textarea id="id-notes" rows="3" placeholder="Specify preferred date/time for photo capture or document verification..." class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+                </div>
+
+                <label class="flex items-start gap-gutter-sm cursor-pointer">
+                  <input id="id-privacy-consent" type="checkbox" required class="mt-1 rounded border-outline-variant text-primary focus:ring-primary">
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                    I certify that the information above is accurate and consent to its processing by WVSU-CAF OSA in accordance with the Philippine Data Privacy Act of 2012 (RA 10173).
+                  </span>
+                </label>
+
+                <div class="pt-gutter-xs flex flex-wrap items-center gap-gutter-md">
+                  <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-gutter-lg py-gutter-sm rounded font-body text-label-lg transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+                    <span data-design-text-token="label-lg">Submit ID Request</span>
+                  </button>
+                  <a href="../downloads/DownloadsCenter.html" class="font-body text-label-lg text-primary hover:underline inline-flex items-center gap-gutter-xs" data-design-text-token="label-lg">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                    <span>Download ID Replacement Form</span>
+                  </a>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Tab 2: Off-Campus Permits & Clearances -->
+      <section id="tab-permits" hidden class="idc-tab-panel py-section-sm lg:py-section-lg bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+
+          <!-- Left Column: Documentary Checklist -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-label-md text-secondary uppercase tracking-wider" data-design-text-token="label-md">CHED &amp; University Compliance</span>
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary" data-design-text-token="headline-lg">
+                Off-Campus Documentary Checklist
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                All off-campus academic field trips, research immersions, and student organization travels must be cleared at least seven (7) working days prior to departure.
+              </p>
+            </div>
+
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md divide-y divide-outline-variant">
+              <div class="p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-success shrink-0" aria-hidden="true">check_box</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">1. Notarized Parental / Guardian Consent</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Signed by parent or legal guardian for each participating student.</span>
+                </div>
+              </div>
+              <div class="p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-success shrink-0" aria-hidden="true">check_box</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">2. University Clinic Medical Clearance</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Fit-to-travel medical certificate issued within 14 days of departure.</span>
+                </div>
+              </div>
+              <div class="p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-success shrink-0" aria-hidden="true">check_box</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">3. Adviser &amp; Dean Endorsement</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Signed endorsement from the Faculty Adviser and College Dean.</span>
+                </div>
+              </div>
+              <div class="p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-success shrink-0" aria-hidden="true">check_box</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">4. Detailed Itinerary &amp; Emergency Roster</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Complete travel schedule, vehicle details, and emergency contact list.</span>
+                </div>
+              </div>
+            </div>
+
+            <a href="../downloads/DownloadsCenter.html" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low px-gutter-md py-gutter-sm rounded font-body text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+              <span data-design-text-token="label-lg">Open Downloads &amp; Forms Center</span>
+            </a>
+          </div>
+
+          <!-- Right Column: Off-Campus Permit Application Form -->
+          <div class="lg:col-span-7">
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="border-b border-outline-variant pb-gutter-md flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary" data-design-text-token="headline-lg">
+                  Off-Campus Permit Application
+                </h2>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                  Register an upcoming field trip, research activity, or off-campus representation for OSA clearance tracking.
+                </p>
+              </div>
+
+              <div id="permit-form-feedback" hidden class="bg-success-container text-on-success-container border border-success rounded-md p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">check_circle</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg" data-design-text-token="label-lg">Permit Application Logged</span>
+                  <span id="permit-form-feedback-msg" class="font-body text-body-md" data-design-text-token="body-md"></span>
+                </div>
+              </div>
+
+              <form id="offcampus-permit-form" class="flex flex-col gap-gutter-md">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="permit-lead-name" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Lead Student / Organizer</label>
+                    <input id="permit-lead-name" type="text" required placeholder="e.g., Maria Santos" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="permit-org" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Organization / Class Section</label>
+                    <input id="permit-org" type="text" required placeholder="e.g., CAF Forestry Society / BSF-3A" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="permit-activity" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Activity Title &amp; Destination</label>
+                  <input id="permit-activity" type="text" required placeholder="e.g., Watershed Assessment Fieldwork — Janiuay, Iloilo" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="permit-dates" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Travel Dates</label>
+                    <input id="permit-dates" type="text" required placeholder="e.g., Jan 18 – Jan 20, 2027" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="permit-count" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Number of Student Participants</label>
+                    <input id="permit-count" type="number" min="1" required placeholder="e.g., 28" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                </div>
+
+                <label class="flex items-start gap-gutter-sm cursor-pointer">
+                  <input id="permit-privacy-consent" type="checkbox" required class="mt-1 rounded border-outline-variant text-primary focus:ring-primary">
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                    I confirm that all parental consents and medical clearances will be submitted to OSA prior to departure in compliance with RA 10173.
+                  </span>
+                </label>
+
+                <div class="pt-gutter-xs">
+                  <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-gutter-lg py-gutter-sm rounded font-body text-label-lg transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment_turned_in</span>
+                    <span data-design-text-token="label-lg">Submit Permit Application</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Tab 3: Application Status Monitor -->
+      <section id="tab-status" hidden class="idc-tab-panel py-section-sm lg:py-section-lg bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-lg">
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary" data-design-text-token="headline-lg">
+                Application Status Monitor
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Track Student ID requests and Off-Campus Activity Permits by reference number or applicant name.
+              </p>
+            </div>
+
+            <div class="w-full sm:w-80 relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+              <input id="status-search-input" type="search" placeholder="Search ID-2026-... or PRM-2026-..." class="w-full rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md pl-10 pr-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </div>
+
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Reference</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Applicant / Lead</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Service Type</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Date Logged</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Status</th>
+                </tr>
+              </thead>
+              <tbody id="status-table-body" class="divide-y divide-outline-variant">
+                <tr class="status-row">
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">ID-2026-0089</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Rafael Mendoza (BS Agriculture)</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">New Student ID</td>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dec 15, 2026</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-body text-label-sm" data-design-text-token="label-sm">Ready for Claiming</span>
+                  </td>
+                </tr>
+                <tr class="status-row">
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">PRM-2026-0411</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">CAF Forestry Society</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Off-Campus Fieldwork Permit</td>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dec 14, 2026</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm" data-design-text-token="label-sm">For Dean Endorsement</span>
+                  </td>
+                </tr>
+                <tr class="status-row">
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">ID-2026-0094</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Clarisse Villanueva (BS Forestry)</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Lost ID Replacement</td>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dec 12, 2026</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-variant text-primary font-body text-label-sm" data-design-text-token="label-sm">Printing in Progress</span>
+                  </td>
+                </tr>
+                <tr class="status-row">
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">PRM-2026-0418</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">BS Agriculture 4A Research Group</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Off-Campus Research Permit</td>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dec 10, 2026</td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-body text-label-sm" data-design-text-token="label-sm">Cleared</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Institutional Footer -->
+    <footer id="contact" class="bg-primary text-on-primary border-t border-primary-container">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtY2jMwmW8FO6YPighXquJRYGasXzaJppPPEQfapEkPyFT6kUArry_T1FDSjpe-kS0hBynXltwRgefPO-EqwqP17RUUYFGKBsjPyaHXYE-FIsSuzuhbmizrfl-5p5LGZcaio9grqAbAepPw6CxMy0hqGRklqn9SITAJWhOQMvXqV7beLH__XvrGmTX1Bif8Rn_JKT9qJPVSHm8UA8H9MhLTQOaqA_tKuIbXTU3N_bxWHTu8HgprqClJ7Q" alt="WVSU College of Agriculture and Forestry Official Seal" class="w-12 h-12 object-contain rounded-full bg-surface-container-lowest p-1" data-stitch-original-src="54e8d133492aaa17===../../uploads/caf-logo-clean-945747.png">
+            <div class="flex flex-col">
+              <span class="font-headline text-title-lg text-on-primary" data-design-text-token="title-lg">WVSU-CAF OSA CONNECT</span>
+              <span class="font-body text-label-md text-golden-yellow" data-design-text-token="label-md">Office of Student Affairs</span>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-golden-tint max-w-prose" data-design-text-token="body-md">
+            Empowering Students, Enriching Lives, Building Future Leaders. Committed to accessible student services, welfare protection, and transparent campus governance.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-body text-title-md text-golden-yellow" data-design-text-token="title-md">Quick Links</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-on-primary">
+            <li><a href="../about-osa/AboutOSA.html" class="hover:underline" data-design-text-token="body-md">About OSA</a></li>
+            <li><a href="../student-services/StudentServices.html" class="hover:underline" data-design-text-token="body-md">Student Services Hub</a></li>
+            <li><a href="../scholarships/ScholarshipManagement.html" class="hover:underline" data-design-text-token="body-md">Scholarship System</a></li>
+            <li><a href="../dormitory/DormitoryManagement.html" class="hover:underline" data-design-text-token="body-md">Dormitory Services</a></li>
+            <li><a href="../downloads/DownloadsCenter.html" class="hover:underline" data-design-text-token="body-md">Downloads &amp; Forms Center</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-gutter-sm">
+          <h3 class="font-body text-title-md text-golden-yellow" data-design-text-token="title-md">Office Information</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-on-primary">
+            <li class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-golden-yellow shrink-0" aria-hidden="true">location_on</span>
+              <span data-design-text-token="body-md">WVSU College of Agriculture and Forestry, Barangay Jayobo, Lambunao, Iloilo</span>
+            </li>
+            <li class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-golden-yellow shrink-0" aria-hidden="true">schedule</span>
+              <span data-design-text-token="body-md">Monday – Friday, 8:00 AM – 5:00 PM</span>
+            </li>
+            <li class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-golden-yellow shrink-0" aria-hidden="true">mail</span>
+              <span data-design-text-token="body-md">cafosa@wvsu.edu.ph</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-primary-container bg-primary">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <span class="font-body text-label-md text-golden-tint" data-design-text-token="label-md">
+            © 2026 WVSU-CAF Office of Student Affairs. Compliant with the Philippine Data Privacy Act of 2012 (RA 10173).
+          </span>
+          <span class="font-body text-label-md text-golden-tint" data-design-text-token="label-md">
+            All official records &amp; policies subject to institutional verification.
+          </span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var searchBtn = document.getElementById('search-toggle-btn');
+      var closeSearchBtn = document.getElementById('close-search-btn');
+      var searchPanel = document.getElementById('site-search-panel');
+      var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      var mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+
+      if (searchBtn && searchPanel) {
+        searchBtn.addEventListener('click', function () {
+          searchPanel.hidden = !searchPanel.hidden;
+        });
+      }
+      if (closeSearchBtn && searchPanel) {
+        closeSearchBtn.addEventListener('click', function () {
+          searchPanel.hidden = true;
+        });
+      }
+      if (mobileMenuBtn && mobileNavDrawer) {
+        mobileMenuBtn.addEventListener('click', function () {
+          mobileNavDrawer.hidden = !mobileNavDrawer.hidden;
+        });
+      }
+
+      var tabBtns = document.querySelectorAll('.idc-tab-btn');
+      var tabPanels = document.querySelectorAll('.idc-tab-panel');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-tab-target');
+          tabBtns.forEach(function (b) {
+            b.setAttribute('aria-selected', 'false');
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          });
+          btn.setAttribute('aria-selected', 'true');
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          tabPanels.forEach(function (panel) {
+            panel.hidden = (panel.id !== targetId);
+          });
+        });
+      });
+
+      var statusBody = document.getElementById('status-table-body');
+      function prependStatusRow(refCode, applicant, serviceType) {
+        if (!statusBody) return;
+        var tr = document.createElement('tr');
+        tr.className = 'status-row';
+        tr.innerHTML =
+          '<td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-primary" data-design-text-token="mono-sm"></td>' +
+          '<td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md"></td>' +
+          '<td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md"></td>' +
+          '<td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dec 17, 2026</td>' +
+          '<td class="px-gutter-md py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm" data-design-text-token="label-sm">Pending OSA Review</span></td>';
+        tr.cells[0].textContent = refCode;
+        tr.cells[1].textContent = applicant;
+        tr.cells[2].textContent = serviceType;
+        statusBody.insertBefore(tr, statusBody.firstChild);
+      }
+
+      var idForm = document.getElementById('student-id-form');
+      var idFeedback = document.getElementById('id-form-feedback');
+      var idFeedbackMsg = document.getElementById('id-form-feedback-msg');
+      if (idForm) {
+        idForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('id-student-name').value.trim();
+          var program = document.getElementById('id-program').value;
+          var reqType = document.getElementById('id-request-type').value;
+          var refCode = 'ID-2026-' + String(Math.floor(1000 + Math.random() * 9000));
+          prependStatusRow(refCode, name + ' (' + program + ')', reqType);
+          if (idFeedback && idFeedbackMsg) {
+            idFeedbackMsg.textContent = 'Reference ' + refCode + ' generated for ' + name + '. Present your COR at OSA Window 1 for verification.';
+            idFeedback.hidden = false;
+          }
+          idForm.reset();
+        });
+      }
+
+      var permitForm = document.getElementById('offcampus-permit-form');
+      var permitFeedback = document.getElementById('permit-form-feedback');
+      var permitFeedbackMsg = document.getElementById('permit-form-feedback-msg');
+      if (permitForm) {
+        permitForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var lead = document.getElementById('permit-lead-name').value.trim();
+          var org = document.getElementById('permit-org').value.trim();
+          var activity = document.getElementById('permit-activity').value.trim();
+          var refCode = 'PRM-2026-' + String(Math.floor(1000 + Math.random() * 9000));
+          prependStatusRow(refCode, org + ' (' + lead + ')', 'Off-Campus Permit: ' + activity);
+          if (permitFeedback && permitFeedbackMsg) {
+            permitFeedbackMsg.textContent = 'Reference ' + refCode + ' logged for ' + org + '. Submit signed parental consents and medical clearances to OSA.';
+            permitFeedback.hidden = false;
+          }
+          permitForm.reset();
+        });
+      }
+
+      var statusSearch = document.getElementById('status-search-input');
+      if (statusSearch && statusBody) {
+        statusSearch.addEventListener('input', function () {
+          var q = statusSearch.value.toLowerCase().trim();
+          var rows = statusBody.querySelectorAll('.status-row');
+          rows.forEach(function (row) {
+            row.hidden = (q !== '' && row.textContent.toLowerCase().indexOf(q) === -1);
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: wvsu-caf-osa-connect
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOCAL_SESSION_SECRET
+        generateValue: true
+      - key: MSSQL_CONNECTION_STRING
+        sync: false
+      - key: MSSQL_SERVER
+        sync: false
+      - key: MSSQL_DATABASE
+        sync: false
+      - key: MSSQL_USER
+        sync: false
+      - key: MSSQL_PASSWORD
+        sync: false
+      - key: MSSQL_PORT
+        value: "1433"
+      - key: MSSQL_ENCRYPT
+        value: "true"
+      - key: MSSQL_TRUST_SERVER_CERT
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false

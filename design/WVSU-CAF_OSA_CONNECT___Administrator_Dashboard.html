@@ -1,0 +1,647 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator Dashboard — WVSU-CAF OSA CONNECT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="525ca6d6da8854b0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#002E1C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#14452F',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#785A00',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FDC425',
+        'on-secondary-container': '#251A00',
+        'tertiary': '#44191B',
+        'on-tertiary': '#FFFFFF',
+        'background': '#F8FAF9',
+        'on-background': '#191C1C',
+        'surface': '#F8FAF9',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F4F3',
+        'surface-container': '#ECEEED',
+        'surface-container-high': '#E6E9E8',
+        'surface-container-highest': '#E1E3E2',
+        'on-surface': '#191C1C',
+        'surface-variant': '#DCE5DD',
+        'on-surface-variant': '#414943',
+        'outline': '#717973',
+        'outline-variant': '#C0C9C1',
+        'forest-green': '#14452F',
+        'golden-yellow': '#F7BE1D',
+        'golden-tint': '#FFEFD3',
+        'success': '#1B6E3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#C9FDDD',
+        'on-success-container': '#002113',
+        'warning': '#967200',
+        'on-warning': '#070707',
+        'warning-container': '#FFDF9A',
+        'on-warning-container': '#251A00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '40px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Gelasio"', 'sans-serif'],
+        'headline': ['"Gelasio"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Institutional Bar -->
+    <div class="bg-primary text-on-primary border-b border-primary-container">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-golden-yellow text-title-md" aria-hidden="true">account_balance</span>
+          <span class="font-body text-label-md text-on-primary" data-design-text-token="label-md">
+            West Visayas State University — College of Agriculture and Forestry (Lambunao, Iloilo)
+          </span>
+        </div>
+        <div class="hidden md:flex items-center gap-gutter-md">
+          <span class="font-body text-label-md text-golden-tint" data-design-text-token="label-md">
+            Empowering Students, Enriching Lives, Building Future Leaders.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Header & Primary Navigation -->
+    <header class="sticky top-0 z-40 bg-surface-container-lowest border-b border-outline-variant shadow-sm">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <!-- Brand Mark -->
+        <a href="../homepage/Homepage.html" class="flex items-center gap-gutter-sm min-w-0 flex-1">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtY2jMwmW8FO6YPighXquJRYGasXzaJppPPEQfapEkPyFT6kUArry_T1FDSjpe-kS0hBynXltwRgefPO-EqwqP17RUUYFGKBsjPyaHXYE-FIsSuzuhbmizrfl-5p5LGZcaio9grqAbAepPw6CxMy0hqGRklqn9SITAJWhOQMvXqV7beLH__XvrGmTX1Bif8Rn_JKT9qJPVSHm8UA8H9MhLTQOaqA_tKuIbXTU3N_bxWHTu8HgprqClJ7Q" alt="WVSU College of Agriculture and Forestry Official Seal" class="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full shrink-0" data-stitch-original-src="54e8d133492aaa17===../../uploads/caf-logo-clean-945747.png">
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-primary leading-tight truncate" data-design-text-token="title-md">
+              WVSU-CAF OSA CONNECT
+            </span>
+            <span class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">
+              Office of Student Affairs
+            </span>
+          </div>
+        </a>
+
+        <!-- Global Search & Portal Actions -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="search-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search site" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+
+          <a href="../student-portal/StudentPortal.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs h-10 bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-gutter-md rounded font-body text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg">Student Portal</span>
+          </a>
+
+          <a href="#admin-dashboard" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs h-10 bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-gutter-md rounded font-body text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="label-lg">Administrator Login</span>
+          </a>
+
+          <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Row -->
+      <nav aria-label="Primary Navigation" class="hidden lg:block border-t border-outline-variant bg-surface-container-low">
+        <div class="max-w-7xl mx-auto px-page-margin flex items-center justify-between gap-gutter-sm overflow-x-auto">
+          <div class="flex items-center gap-gutter-xs">
+            <a href="../homepage/Homepage.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+            <a href="../about-osa/AboutOSA.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">About OSA</a>
+            <a href="../student-services/StudentServices.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Services</a>
+            <a href="../scholarships/ScholarshipManagement.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Scholarships</a>
+            <a href="../student-services/StudentServices.html#organizations" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Organizations</a>
+            <a href="../student-services/StudentServices.html#dormitory" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Dormitory</a>
+            <a href="../homepage/Homepage.html#activities" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Activities</a>
+            <a href="../student-services/StudentServices.html#downloads" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Downloads</a>
+            <a href="../homepage/Homepage.html#announcements" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Announcements</a>
+            <a href="../contact/ContactUs.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Contact Us</a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Collapsible Site-Wide Search Panel -->
+      <div id="site-search-panel" hidden class="border-t border-outline-variant bg-surface-container-lowest py-gutter-md">
+        <div class="max-w-3xl mx-auto px-gutter-md flex items-center gap-gutter-sm">
+          <div class="relative flex-1 flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+            <input id="global-search-input" type="search" placeholder="Search announcements, applications, audit logs, or reports..." class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md pl-10 pr-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <button id="close-search-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-body text-label-lg">
+            <span data-design-text-token="label-lg">Close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-nav-drawer" hidden aria-label="Mobile Navigation" class="lg:hidden border-t border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <a href="../homepage/Homepage.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Home</a>
+          <a href="../about-osa/AboutOSA.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">About OSA</a>
+          <a href="../student-services/StudentServices.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Student Services</a>
+          <a href="../scholarships/ScholarshipManagement.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Scholarships</a>
+          <a href="../student-portal/StudentPortal.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Student Portal</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="admin-dashboard" class="flex-1">
+
+      <!-- Admin Header & Role-Based Access Banner -->
+      <section class="bg-primary text-on-primary border-b border-primary-container">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs text-golden-yellow font-body text-label-md">
+              <a href="../homepage/Homepage.html" class="hover:underline" data-design-text-token="label-md">Home</a>
+              <span aria-hidden="true">/</span>
+              <span data-design-text-token="label-md">Administrator Dashboard</span>
+            </div>
+
+            <!-- Role-Based Access Selector -->
+            <div class="flex flex-wrap items-center gap-gutter-sm w-full sm:w-auto min-w-0">
+              <label for="rbac-role-select" class="font-body text-label-md text-golden-tint shrink-0" data-design-text-token="label-md">Active Role:</label>
+              <select id="rbac-role-select" class="w-full sm:w-auto max-w-full min-w-0 rounded border border-outline-variant bg-primary-container text-on-primary font-body text-body-md px-gutter-sm py-gutter-xs focus:border-golden-yellow">
+                <option value="OSA Administrator — Charie T. Lanada">OSA Administrator (Charie T. Lanada)</option>
+                <option value="Scholarship Coordinator — Ella Mae L. Larupay">Scholarship Coordinator (Ella Mae L. Larupay)</option>
+                <option value="Student Services Coordinator — Jhon Sthephen L. Larroza">Student Services Coordinator (Jhon Sthephen L. Larroza)</option>
+                <option value="Guidance Facilitator — Chriztine E. Sibag">Guidance Facilitator (Chriztine E. Sibag)</option>
+                <option value="Super Administrator">Super Administrator</option>
+                <option value="Dormitory Administrator">Dormitory Administrator</option>
+                <option value="Content Editor">Content Editor</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="max-w-3xl flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-primary text-balance" data-design-text-token="display-lg">
+              OSA Administrator Dashboard
+            </h1>
+            <p class="font-body text-body-lg text-golden-tint max-w-prose text-pretty" data-design-text-token="body-lg">
+              Manage announcements, documents, student applications, campus events, organizations, dormitory records, and institutional analytics with role-based permissions.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI Overview Row -->
+      <section class="py-section-sm bg-surface border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Pending Applications</span>
+            <span class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">64</span>
+            <span class="font-body text-body-md text-secondary" data-design-text-token="body-md">19 awaiting compliance</span>
+          </div>
+
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Active Grantees</span>
+            <span class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">148</span>
+            <span class="font-body text-body-md text-success" data-design-text-token="body-md">AY 2026–2027</span>
+          </div>
+
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Accredited Orgs</span>
+            <span class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">12</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">4 renewal pending</span>
+          </div>
+
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Dormitory Occupancy</span>
+            <span class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">92%</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">110 / 120 beds assigned</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace Tabs -->
+      <section class="bg-surface-container-low border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-md flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Administrator modules">
+          <button type="button" role="tab" aria-selected="true" data-admin-tab="admin-announcements" class="admin-tab-btn inline-flex items-center gap-gutter-xs h-10 px-gutter-md rounded bg-primary text-on-primary font-body text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">campaign</span>
+            <span>Announcements &amp; Content</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-admin-tab="admin-analytics" class="admin-tab-btn inline-flex items-center gap-gutter-xs h-10 px-gutter-md rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:border-primary font-body text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span>Reports &amp; Analytics</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-admin-tab="admin-audit" class="admin-tab-btn inline-flex items-center gap-gutter-xs h-10 px-gutter-md rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:border-primary font-body text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span>Audit Logs</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 1: Announcements & Content Manager -->
+      <section id="admin-announcements" class="admin-panel py-section-sm bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-xl">
+
+          <!-- Publish / Schedule Announcement Form -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg lg:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Create &amp; Publish Announcement
+            </h2>
+
+            <form id="admin-ann-form" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <label class="md:col-span-2 flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">Announcement Title</span>
+                <input id="ann-title" type="text" required placeholder="e.g., Second Semester ID Validation Schedule" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">Category</span>
+                <select id="ann-cat" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option value="Scholarship">Scholarship</option>
+                  <option value="Organizations">Organizations</option>
+                  <option value="Dormitory">Dormitory</option>
+                  <option value="Advisory">Advisory</option>
+                </select>
+              </label>
+
+              <label class="md:col-span-2 flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">Summary &amp; Instructions</span>
+                <textarea rows="2" required placeholder="Enter official announcement details..." class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-md text-on-surface" data-design-text-token="label-md">Publish Status</span>
+                <select id="ann-status" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option value="Published">Publish Immediately</option>
+                  <option value="Scheduled">Schedule for Later</option>
+                  <option value="Draft">Save as Draft</option>
+                </select>
+              </label>
+
+              <div class="md:col-span-3">
+                <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs h-10 bg-primary text-on-primary hover:bg-primary-container px-gutter-lg rounded font-body text-label-lg transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+                  <span data-design-text-token="label-lg">Publish Announcement</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Managed Announcements Table -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Title</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Category</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Date</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-ann-body" class="divide-y divide-outline-variant">
+                <tr>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">TES &amp; Institutional Scholarship Renewal Guidelines</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Scholarship</td>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dec 15, 2026</td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">Published</span></td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Call for Student Organization Accreditation Renewal</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Organizations</td>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dec 12, 2026</td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">Published</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 2: Reports & Analytics Dashboard -->
+      <section id="admin-analytics" hidden class="admin-panel py-section-sm bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                Reports &amp; Analytics Dashboard
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Filter institutional student affairs metrics and export official summaries.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="button" class="export-report-btn inline-flex items-center gap-gutter-xs h-10 px-gutter-md rounded bg-primary text-on-primary hover:bg-primary-container font-body text-label-lg" data-format="Excel (.xlsx)" data-design-text-token="label-lg">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">table_view</span>
+                <span>Export Excel</span>
+              </button>
+              <button type="button" class="export-report-btn inline-flex items-center gap-gutter-xs h-10 px-gutter-md rounded border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container-low font-body text-label-lg" data-format="CSV" data-design-text-token="label-lg">
+                <span>Export CSV</span>
+              </button>
+              <button type="button" class="export-report-btn inline-flex items-center gap-gutter-xs h-10 px-gutter-md rounded border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container-low font-body text-label-lg" data-format="PDF" data-design-text-token="label-lg">
+                <span>Export PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="export-notice" hidden class="bg-success-container text-on-success-container border border-success rounded-md p-gutter-md font-body text-body-md" data-design-text-token="body-md">
+            Report generated.
+          </div>
+
+          <!-- Filters -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <select aria-label="Academic Year" class="rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-sm py-gutter-sm">
+              <option>AY 2026–2027</option>
+              <option>AY 2025–2026</option>
+            </select>
+            <select aria-label="Semester" class="rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-sm py-gutter-sm">
+              <option>Second Semester</option>
+              <option>First Semester</option>
+            </select>
+            <select aria-label="Degree Program" class="rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-sm py-gutter-sm">
+              <option>All Degree Programs</option>
+              <option>BS Agriculture</option>
+              <option>BS Forestry</option>
+              <option>BS Agribusiness</option>
+            </select>
+            <select aria-label="Service Category" class="rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-sm py-gutter-sm">
+              <option>All Categories</option>
+              <option>Scholarships</option>
+              <option>Organizations</option>
+              <option>Dormitory</option>
+            </select>
+          </div>
+
+          <!-- Analytics Breakdown -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <h3 class="font-body text-title-lg text-on-surface" data-design-text-token="title-lg">Scholarship Applications by Program</h3>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-md">
+                <li class="flex items-center justify-between"><span data-design-text-token="body-md">BS Agriculture</span><span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">68 (46%)</span></li>
+                <li class="flex items-center justify-between"><span data-design-text-token="body-md">BS Forestry</span><span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">44 (30%)</span></li>
+                <li class="flex items-center justify-between"><span data-design-text-token="body-md">BS Agribusiness</span><span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">24 (16%)</span></li>
+                <li class="flex items-center justify-between"><span data-design-text-token="body-md">BSABE</span><span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">12 (8%)</span></li>
+              </ul>
+            </div>
+
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <h3 class="font-body text-title-lg text-on-surface" data-design-text-token="title-lg">Service Transactions Summary</h3>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-md">
+                <li class="flex items-center justify-between"><span data-design-text-token="body-md">Student IDs Issued / Replaced</span><span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">214</span></li>
+                <li class="flex items-center justify-between"><span data-design-text-token="body-md">Off-Campus &amp; Research Permits</span><span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">38</span></li>
+                <li class="flex items-center justify-between"><span data-design-text-token="body-md">Dormitory Move-In Clearances</span><span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">110</span></li>
+                <li class="flex items-center justify-between"><span data-design-text-token="body-md">Guidance Referrals Logged</span><span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">17</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Audit Logs -->
+      <section id="admin-audit" hidden class="admin-panel py-section-sm bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+            System Security &amp; Audit Logs
+          </h2>
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Timestamp</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Personnel</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Role</th>
+                  <th class="px-gutter-md py-gutter-sm font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2026-12-17 08:14</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Ella Mae L. Larupay</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Scholarship Coordinator</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Updated SCH-2026-0142 status to For Compliance</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2026-12-16 16:42</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Charie T. Lanada</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">OSA Head</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Published TES &amp; Institutional Scholarship Renewal Guidelines</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Institutional Footer -->
+    <footer id="contact" class="bg-primary text-on-primary border-t border-primary-container">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtY2jMwmW8FO6YPighXquJRYGasXzaJppPPEQfapEkPyFT6kUArry_T1FDSjpe-kS0hBynXltwRgefPO-EqwqP17RUUYFGKBsjPyaHXYE-FIsSuzuhbmizrfl-5p5LGZcaio9grqAbAepPw6CxMy0hqGRklqn9SITAJWhOQMvXqV7beLH__XvrGmTX1Bif8Rn_JKT9qJPVSHm8UA8H9MhLTQOaqA_tKuIbXTU3N_bxWHTu8HgprqClJ7Q" alt="WVSU College of Agriculture and Forestry Official Seal" class="w-12 h-12 object-contain rounded-full bg-surface-container-lowest p-1" data-stitch-original-src="54e8d133492aaa17===../../uploads/caf-logo-clean-945747.png">
+            <div class="flex flex-col">
+              <span class="font-headline text-title-lg text-on-primary" data-design-text-token="title-lg">WVSU-CAF OSA CONNECT</span>
+              <span class="font-body text-label-md text-golden-yellow" data-design-text-token="label-md">Office of Student Affairs</span>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-golden-tint max-w-prose" data-design-text-token="body-md">
+            Empowering Students, Enriching Lives, Building Future Leaders. Committed to accessible student services, welfare protection, and transparent campus governance.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-body text-title-md text-golden-yellow" data-design-text-token="title-md">Quick Links</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-on-primary">
+            <li><a href="../about-osa/AboutOSA.html" class="hover:underline" data-design-text-token="body-md">About OSA</a></li>
+            <li><a href="../scholarships/ScholarshipManagement.html" class="hover:underline" data-design-text-token="body-md">Scholarship System</a></li>
+            <li><a href="../student-services/StudentServices.html#organizations" class="hover:underline" data-design-text-token="body-md">Student Organizations</a></li>
+            <li><a href="../student-services/StudentServices.html#dormitory" class="hover:underline" data-design-text-token="body-md">Dormitory Services</a></li>
+            <li><a href="../student-services/StudentServices.html#downloads" class="hover:underline" data-design-text-token="body-md">Downloads &amp; Forms Center</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-gutter-sm">
+          <h3 class="font-body text-title-md text-golden-yellow" data-design-text-token="title-md">Office Information</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-on-primary">
+            <li class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-golden-yellow shrink-0" aria-hidden="true">location_on</span>
+              <span data-design-text-token="body-md">WVSU College of Agriculture and Forestry, Barangay Jayobo, Lambunao, Iloilo</span>
+            </li>
+            <li class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-golden-yellow shrink-0" aria-hidden="true">schedule</span>
+              <span data-design-text-token="body-md">Monday – Friday, 8:00 AM – 5:00 PM</span>
+            </li>
+            <li class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-golden-yellow shrink-0" aria-hidden="true">mail</span>
+              <span data-design-text-token="body-md">cafosa@wvsu.edu.ph</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-primary-container bg-primary">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <span class="font-body text-label-md text-golden-tint" data-design-text-token="label-md">
+            © 2026 WVSU-CAF Office of Student Affairs. Compliant with the Philippine Data Privacy Act of 2012 (RA 10173).
+          </span>
+          <span class="font-body text-label-md text-golden-tint" data-design-text-token="label-md">
+            All official records &amp; policies subject to institutional verification.
+          </span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var searchBtn = document.getElementById('search-toggle-btn');
+      var closeSearchBtn = document.getElementById('close-search-btn');
+      var searchPanel = document.getElementById('site-search-panel');
+      var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      var mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+
+      if (searchBtn && searchPanel) {
+        searchBtn.addEventListener('click', function () {
+          searchPanel.hidden = !searchPanel.hidden;
+        });
+      }
+      if (closeSearchBtn && searchPanel) {
+        closeSearchBtn.addEventListener('click', function () {
+          searchPanel.hidden = true;
+        });
+      }
+      if (mobileMenuBtn && mobileNavDrawer) {
+        mobileMenuBtn.addEventListener('click', function () {
+          mobileNavDrawer.hidden = !mobileNavDrawer.hidden;
+        });
+      }
+
+      var adminTabs = document.querySelectorAll('.admin-tab-btn');
+      var adminPanels = document.querySelectorAll('.admin-panel');
+      adminTabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-admin-tab');
+          adminTabs.forEach(function (b) {
+            b.setAttribute('aria-selected', 'false');
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface');
+          });
+          btn.setAttribute('aria-selected', 'true');
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface');
+
+          adminPanels.forEach(function (panel) {
+            panel.hidden = (panel.id !== targetId);
+          });
+        });
+      });
+
+      var annForm = document.getElementById('admin-ann-form');
+      var annBody = document.getElementById('admin-ann-body');
+      if (annForm && annBody) {
+        annForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var title = document.getElementById('ann-title').value || 'New Announcement';
+          var cat = document.getElementById('ann-cat').value;
+          var status = document.getElementById('ann-status').value;
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface">' + title + '</td>' +
+            '<td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant">' + cat + '</td>' +
+            '<td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums">Dec 17, 2026</td>' +
+            '<td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-body text-label-md">' + status + '</span></td>';
+          annBody.insertBefore(tr, annBody.firstChild);
+        });
+      }
+
+      var exportBtns = document.querySelectorAll('.export-report-btn');
+      var exportNotice = document.getElementById('export-notice');
+      exportBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (exportNotice) {
+            exportNotice.textContent = 'Analytics report prepared in ' + btn.getAttribute('data-format') + ' format for download.';
+            exportNotice.hidden = false;
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

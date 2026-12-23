@@ -1,0 +1,544 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us — WVSU-CAF OSA CONNECT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="525ca6d6da8854b0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#002E1C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#14452F',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#785A00',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FDC425',
+        'on-secondary-container': '#251A00',
+        'tertiary': '#44191B',
+        'on-tertiary': '#FFFFFF',
+        'background': '#F8FAF9',
+        'on-background': '#191C1C',
+        'surface': '#F8FAF9',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F4F3',
+        'surface-container': '#ECEEED',
+        'surface-container-high': '#E6E9E8',
+        'surface-container-highest': '#E1E3E2',
+        'on-surface': '#191C1C',
+        'surface-variant': '#DCE5DD',
+        'on-surface-variant': '#414943',
+        'outline': '#717973',
+        'outline-variant': '#C0C9C1',
+        'forest-green': '#14452F',
+        'golden-yellow': '#F7BE1D',
+        'golden-tint': '#FFEFD3',
+        'success': '#1B6E3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#C9FDDD',
+        'on-success-container': '#002113',
+        'warning': '#967200',
+        'on-warning': '#070707',
+        'warning-container': '#FFDF9A',
+        'on-warning-container': '#251A00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '40px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Gelasio"', 'sans-serif'],
+        'headline': ['"Gelasio"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Institutional Bar -->
+    <div class="bg-primary text-on-primary border-b border-primary-container">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-golden-yellow text-title-md" aria-hidden="true">account_balance</span>
+          <span class="font-body text-label-md text-on-primary" data-design-text-token="label-md">
+            West Visayas State University — College of Agriculture and Forestry (Lambunao, Iloilo)
+          </span>
+        </div>
+        <div class="hidden md:flex items-center gap-gutter-md">
+          <span class="font-body text-label-md text-golden-tint" data-design-text-token="label-md">
+            Empowering Students, Enriching Lives, Building Future Leaders.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Header & Primary Navigation -->
+    <header class="sticky top-0 z-40 bg-surface-container-lowest border-b border-outline-variant shadow-sm">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <!-- Brand Mark -->
+        <a href="../homepage/Homepage.html" class="flex items-center gap-gutter-sm min-w-0 flex-1">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtY2jMwmW8FO6YPighXquJRYGasXzaJppPPEQfapEkPyFT6kUArry_T1FDSjpe-kS0hBynXltwRgefPO-EqwqP17RUUYFGKBsjPyaHXYE-FIsSuzuhbmizrfl-5p5LGZcaio9grqAbAepPw6CxMy0hqGRklqn9SITAJWhOQMvXqV7beLH__XvrGmTX1Bif8Rn_JKT9qJPVSHm8UA8H9MhLTQOaqA_tKuIbXTU3N_bxWHTu8HgprqClJ7Q" alt="WVSU College of Agriculture and Forestry Official Seal" class="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full shrink-0" data-stitch-original-src="54e8d133492aaa17===../../uploads/caf-logo-clean-945747.png">
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-primary leading-tight truncate" data-design-text-token="title-md">
+              WVSU-CAF OSA CONNECT
+            </span>
+            <span class="font-body text-label-md text-on-surface-variant truncate" data-design-text-token="label-md">
+              Office of Student Affairs
+            </span>
+          </div>
+        </a>
+
+        <!-- Global Search & Portal Actions -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="search-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search site" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+
+          <a href="../student-portal/StudentPortal.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs h-10 bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-gutter-md rounded font-body text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg">Student Portal</span>
+          </a>
+
+          <a href="../admin-dashboard/AdminDashboard.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs h-10 bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-gutter-md rounded font-body text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="label-lg">Administrator Login</span>
+          </a>
+
+          <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Row -->
+      <nav aria-label="Primary Navigation" class="hidden lg:block border-t border-outline-variant bg-surface-container-low">
+        <div class="max-w-7xl mx-auto px-page-margin flex items-center justify-between gap-gutter-sm overflow-x-auto">
+          <div class="flex items-center gap-gutter-xs">
+            <a href="../homepage/Homepage.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+            <a href="../about-osa/AboutOSA.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">About OSA</a>
+            <a href="../student-services/StudentServices.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Services</a>
+            <a href="../scholarships/ScholarshipManagement.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Scholarships</a>
+            <a href="../organizations/OrganizationManagement.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Organizations</a>
+            <a href="../dormitory/DormitoryManagement.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Dormitory</a>
+            <a href="../homepage/Homepage.html#activities" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Student Activities</a>
+            <a href="../downloads/DownloadsCenter.html" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Downloads</a>
+            <a href="../homepage/Homepage.html#announcements" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-on-surface-variant hover:text-primary whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-lg">Announcements</a>
+            <a href="#contact-main" class="px-gutter-sm py-gutter-sm font-body text-label-lg text-primary border-b-2 border-primary whitespace-nowrap" data-design-text-token="label-lg">Contact Us</a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Collapsible Site-Wide Search Panel -->
+      <div id="site-search-panel" hidden class="border-t border-outline-variant bg-surface-container-lowest py-gutter-md">
+        <div class="max-w-3xl mx-auto px-gutter-md flex items-center gap-gutter-sm">
+          <div class="relative flex-1 flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+            <input id="global-search-input" type="search" placeholder="Search OSA directory, office hours, or campus location..." class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md pl-10 pr-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <button id="close-search-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-body text-label-lg">
+            <span data-design-text-token="label-lg">Close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-nav-drawer" hidden aria-label="Mobile Navigation" class="lg:hidden border-t border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <a href="../homepage/Homepage.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Home</a>
+          <a href="../about-osa/AboutOSA.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">About OSA</a>
+          <a href="../student-services/StudentServices.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Student Services</a>
+          <a href="../scholarships/ScholarshipManagement.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Scholarships</a>
+          <a href="../organizations/OrganizationManagement.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Organizations</a>
+          <a href="../dormitory/DormitoryManagement.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Dormitory</a>
+          <a href="../downloads/DownloadsCenter.html" class="px-gutter-sm py-gutter-sm rounded text-on-surface hover:bg-surface-container-low font-body text-label-lg" data-design-text-token="label-lg">Downloads</a>
+          <a href="#contact-main" class="px-gutter-sm py-gutter-sm rounded bg-surface-variant text-primary font-body text-label-lg" data-design-text-token="label-lg">Contact Us</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="contact-main" class="flex-1">
+
+      <!-- Page Header Banner -->
+      <section class="bg-primary text-on-primary border-b border-primary-container">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-xs text-golden-yellow font-body text-label-md">
+            <a href="../homepage/Homepage.html" class="hover:underline" data-design-text-token="label-md">Home</a>
+            <span aria-hidden="true">/</span>
+            <span data-design-text-token="label-md">Contact Us</span>
+          </div>
+          <div class="max-w-3xl flex flex-col gap-gutter-sm">
+            <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-primary text-balance" data-design-text-token="display-lg">
+              Contact the Office of Student Affairs
+            </h1>
+            <p class="font-body text-body-lg text-golden-tint max-w-prose text-pretty" data-design-text-token="body-lg">
+              Reach out for student services inquiries, scholarship assistance, dormitory concerns, or official campus appointments in Lambunao, Iloilo.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Contact Grid -->
+      <section class="py-section-sm lg:py-section-lg bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+
+          <!-- Left Column: Office Details, Personnel Directory & Campus Location -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+
+            <!-- Office Contact Details -->
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-md text-secondary uppercase tracking-wider" data-design-text-token="label-md">Official Desk</span>
+                <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary" data-design-text-token="headline-lg">
+                  Office Information
+                </h2>
+              </div>
+
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-start gap-gutter-sm">
+                  <div class="w-10 h-10 rounded bg-surface-variant text-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">location_on</span>
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Campus Address</span>
+                    <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                      WVSU College of Agriculture and Forestry, Barangay Jayobo, Lambunao, Iloilo
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-gutter-sm">
+                  <div class="w-10 h-10 rounded bg-surface-variant text-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">schedule</span>
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Office Hours</span>
+                    <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                      Monday – Friday, 8:00 AM – 5:00 PM (Excluding national &amp; institutional holidays)
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-gutter-sm">
+                  <div class="w-10 h-10 rounded bg-surface-variant text-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mail</span>
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Official Email</span>
+                    <a href="mailto:cafosa@wvsu.edu.ph" class="font-mono text-mono-sm text-primary hover:underline" data-design-text-token="mono-sm">
+                      cafosa@wvsu.edu.ph
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Key Personnel Directory -->
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-title-lg text-primary" data-design-text-token="title-lg">OSA Personnel Directory</h2>
+                <a href="../about-osa/AboutOSA.html" class="font-body text-label-md text-primary hover:underline" data-design-text-token="label-md">Full Profile</a>
+              </div>
+              <ul class="divide-y divide-outline-variant">
+                <li class="py-gutter-sm flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Charie T. Lanada</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Head, Office of Student Affairs</span>
+                </li>
+                <li class="py-gutter-sm flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Jhon Sthephen L. Larroza</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Student Services Coordinator</span>
+                </li>
+                <li class="py-gutter-sm flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Ella Mae L. Larupay</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Scholarship Coordinator</span>
+                </li>
+                <li class="py-gutter-sm flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Chriztine E. Sibag</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Guidance Facilitator</span>
+                </li>
+                <li class="py-gutter-sm flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Carlo Laru-an</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Dorm Matron</span>
+                </li>
+                <li class="py-gutter-sm flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Darlen Alcantara</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Nurse II — Medical Services</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Campus Location Visual -->
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden shadow-sm flex flex-col">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAojZYSoR3d2b56U2-oQE4XQJTe03lI1Kzd62tnh6-D2ay12dS5jbzpv_khHeiWELpY9H3JscQgJWpvOlmC7B3KYEG7xK9luvhEh_UGlbZ0U4mAbgg2j4d-5gkBOOFdoyhj37QV40tvz2nQ6mo3-zTMAi8dpvui_xzwep-cHd4F9gxgVeSVMVN0eRWc5tFH9Ve13jukFXjJLINwIG96Hn0lr2QLTBE32G9PFfq3oCh-_fFNkiBWkFjksHHaTKnO" alt="WVSU College of Agriculture and Forestry Campus Grounds in Barangay Jayobo, Lambunao, Iloilo" class="w-full h-48 object-cover" data-stitch-original-src="069186bdc8ca7a19===../../images/gallery_campus_quad.jpg">
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-lg text-primary" data-design-text-token="label-lg">Barangay Jayobo, Lambunao, Iloilo</span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                  Located along the Lambunao–Jayobo provincial road. Walk-in student consultations are accommodated during regular office hours.
+                </span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column: Online Inquiry Form -->
+          <div class="lg:col-span-7">
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="border-b border-outline-variant pb-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-md text-secondary uppercase tracking-wider" data-design-text-token="label-md">Direct Inquiry</span>
+                <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-primary" data-design-text-token="headline-lg">
+                  Send a Message to OSA
+                </h2>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                  Submit your question or appointment request below. Our coordinators respond to official inquiries via cafosa@wvsu.edu.ph.
+                </p>
+              </div>
+
+              <div id="contact-form-feedback" hidden class="bg-success-container text-on-success-container border border-success rounded-md p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">mark_email_read</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-label-lg" data-design-text-token="label-lg">Inquiry Received</span>
+                  <span id="contact-form-feedback-msg" class="font-body text-body-md" data-design-text-token="body-md"></span>
+                </div>
+              </div>
+
+              <form id="contact-inquiry-form" class="flex flex-col gap-gutter-md">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="inq-name" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Full Name</label>
+                    <input id="inq-name" type="text" required placeholder="e.g., Juan Dela Cruz" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="inq-email" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Email Address</label>
+                    <input id="inq-email" type="email" required placeholder="e.g., juan.delacruz@wvsu.edu.ph" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="inq-student-id" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Student ID (Optional)</label>
+                    <input id="inq-student-id" type="text" placeholder="e.g., 2026-CAF-0142" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-mono text-mono-sm px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <label for="inq-category" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Inquiry Topic</label>
+                    <select id="inq-category" required class="w-full max-w-full min-w-0 rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                      <option value="General OSA Inquiry">General OSA Inquiry</option>
+                      <option value="Scholarships &amp; Grants">Scholarships &amp; Grants</option>
+                      <option value="Student Welfare &amp; Guidance">Student Welfare &amp; Guidance</option>
+                      <option value="Dormitory &amp; Housing">Dormitory &amp; Housing</option>
+                      <option value="Student ID &amp; Clearances">Student ID &amp; Clearances</option>
+                      <option value="Student Organizations">Student Organizations</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="inq-subject" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Subject</label>
+                  <input id="inq-subject" type="text" required placeholder="Brief summary of your inquiry or appointment request" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="inq-message" class="font-body text-label-lg text-on-surface" data-design-text-token="label-lg">Message</label>
+                  <textarea id="inq-message" rows="5" required placeholder="Provide complete details so our coordinator can assist you promptly..." class="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+                </div>
+
+                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                  <input id="inq-privacy-consent" type="checkbox" required class="rounded border-outline-variant text-primary focus:ring-primary shrink-0">
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                    I consent to WVSU-CAF OSA processing this inquiry under the Philippine Data Privacy Act of 2012 (RA 10173).
+                  </span>
+                </label>
+
+                <div class="pt-gutter-xs">
+                  <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-gutter-lg py-gutter-sm rounded font-body text-label-lg transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+                    <span data-design-text-token="label-lg">Send Inquiry</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Institutional Footer -->
+    <footer id="contact" class="bg-primary text-on-primary border-t border-primary-container">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
+        <div class="md:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtY2jMwmW8FO6YPighXquJRYGasXzaJppPPEQfapEkPyFT6kUArry_T1FDSjpe-kS0hBynXltwRgefPO-EqwqP17RUUYFGKBsjPyaHXYE-FIsSuzuhbmizrfl-5p5LGZcaio9grqAbAepPw6CxMy0hqGRklqn9SITAJWhOQMvXqV7beLH__XvrGmTX1Bif8Rn_JKT9qJPVSHm8UA8H9MhLTQOaqA_tKuIbXTU3N_bxWHTu8HgprqClJ7Q" alt="WVSU College of Agriculture and Forestry Official Seal" class="w-12 h-12 object-contain rounded-full bg-surface-container-lowest p-1" data-stitch-original-src="54e8d133492aaa17===../../uploads/caf-logo-clean-945747.png">
+            <div class="flex flex-col">
+              <span class="font-headline text-title-lg text-on-primary" data-design-text-token="title-lg">WVSU-CAF OSA CONNECT</span>
+              <span class="font-body text-label-md text-golden-yellow" data-design-text-token="label-md">Office of Student Affairs</span>
+            </div>
+          </div>
+          <p class="font-body text-body-md text-golden-tint max-w-prose" data-design-text-token="body-md">
+            Empowering Students, Enriching Lives, Building Future Leaders. Committed to accessible student services, welfare protection, and transparent campus governance.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-body text-title-md text-golden-yellow" data-design-text-token="title-md">Quick Links</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-on-primary">
+            <li><a href="../about-osa/AboutOSA.html" class="hover:underline" data-design-text-token="body-md">About OSA</a></li>
+            <li><a href="../student-services/StudentServices.html" class="hover:underline" data-design-text-token="body-md">Student Services Hub</a></li>
+            <li><a href="../scholarships/ScholarshipManagement.html" class="hover:underline" data-design-text-token="body-md">Scholarship System</a></li>
+            <li><a href="../dormitory/DormitoryManagement.html" class="hover:underline" data-design-text-token="body-md">Dormitory Services</a></li>
+            <li><a href="../downloads/DownloadsCenter.html" class="hover:underline" data-design-text-token="body-md">Downloads &amp; Forms Center</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-gutter-sm">
+          <h3 class="font-body text-title-md text-golden-yellow" data-design-text-token="title-md">Office Information</h3>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-on-primary">
+            <li class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-golden-yellow shrink-0" aria-hidden="true">location_on</span>
+              <span data-design-text-token="body-md">WVSU College of Agriculture and Forestry, Barangay Jayobo, Lambunao, Iloilo</span>
+            </li>
+            <li class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-golden-yellow shrink-0" aria-hidden="true">schedule</span>
+              <span data-design-text-token="body-md">Monday – Friday, 8:00 AM – 5:00 PM</span>
+            </li>
+            <li class="flex items-start gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-golden-yellow shrink-0" aria-hidden="true">mail</span>
+              <span data-design-text-token="body-md">cafosa@wvsu.edu.ph</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-primary-container bg-primary">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <span class="font-body text-label-md text-golden-tint" data-design-text-token="label-md">
+            © 2026 WVSU-CAF Office of Student Affairs. Compliant with the Philippine Data Privacy Act of 2012 (RA 10173).
+          </span>
+          <span class="font-body text-label-md text-golden-tint" data-design-text-token="label-md">
+            All official records &amp; policies subject to institutional verification.
+          </span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var searchBtn = document.getElementById('search-toggle-btn');
+      var closeSearchBtn = document.getElementById('close-search-btn');
+      var searchPanel = document.getElementById('site-search-panel');
+      var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      var mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+
+      if (searchBtn && searchPanel) {
+        searchBtn.addEventListener('click', function () {
+          searchPanel.hidden = !searchPanel.hidden;
+        });
+      }
+      if (closeSearchBtn && searchPanel) {
+        closeSearchBtn.addEventListener('click', function () {
+          searchPanel.hidden = true;
+        });
+      }
+      if (mobileMenuBtn && mobileNavDrawer) {
+        mobileMenuBtn.addEventListener('click', function () {
+          mobileNavDrawer.hidden = !mobileNavDrawer.hidden;
+        });
+      }
+
+      var inquiryForm = document.getElementById('contact-inquiry-form');
+      var feedback = document.getElementById('contact-form-feedback');
+      var feedbackMsg = document.getElementById('contact-form-feedback-msg');
+      if (inquiryForm) {
+        inquiryForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('inq-name').value.trim();
+          var topic = document.getElementById('inq-category').value;
+          var refCode = 'INQ-2026-' + String(Math.floor(1000 + Math.random() * 9000));
+          if (feedback && feedbackMsg) {
+            feedbackMsg.textContent = 'Reference ' + refCode + ' logged for ' + name + ' (' + topic + '). Our coordinator will reply via cafosa@wvsu.edu.ph.';
+            feedback.hidden = false;
+          }
+          inquiryForm.reset();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

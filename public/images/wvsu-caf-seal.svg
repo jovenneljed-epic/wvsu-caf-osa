@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <circle cx="60" cy="60" r="56" fill="#0B2E21" stroke="#D9A431" stroke-width="4"/>
+  <circle cx="60" cy="60" r="47" fill="none" stroke="#D9A431" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <path d="M60 24L84 35V57C84 74 73.5 87.5 60 94C46.5 87.5 36 74 36 57V35L60 24Z" fill="#134231" stroke="#E5B94C" stroke-width="2.5"/>
+  <!-- Stylized Leaf & Grain Crest -->
+  <path d="M60 36C51 44 47 54 47 64C47 71.5 52.5 78 60 81C67.5 78 73 71.5 73 64C73 54 69 44 60 36Z" fill="#1F6F4E" stroke="#F4D37A" stroke-width="2"/>
+  <path d="M60 40V80" stroke="#F4D37A" stroke-width="2" stroke-linecap="round"/>
+  <path d="M60 54L52 49M60 63L51 58M60 54L68 49M60 63L69 58" stroke="#F4D37A" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="60" cy="31" r="2.5" fill="#F4D37A"/>
+</svg>

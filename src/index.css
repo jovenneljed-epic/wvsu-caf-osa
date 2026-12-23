@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+@theme {
+  /* =========================================================================
+   * WVSU-CAF OSA CONNECT — Modern Institutional PHP/Laravel Enterprise Palette
+   * Crisp Academic Slate + Deep WVSU Heritage Forest Green + Antique Gold
+   * ========================================================================= */
+  --color-primary: #0B2E21;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #144432;
+  --color-on-primary-container: #FFFFFF;
+
+  --color-secondary: #9A6B06;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #E8B93C;
+  --color-on-secondary-container: #1C1400;
+
+  --color-tertiary: #334155;
+  --color-on-tertiary: #FFFFFF;
+
+  --color-background: #F4F6F8;
+  --color-on-background: #0F172A;
+  --color-surface: #F4F6F8;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F8FAFC;
+  --color-surface-container: #F1F5F9;
+  --color-surface-container-high: #E2E8F0;
+  --color-surface-container-highest: #CBD5E1;
+  --color-on-surface: #0F172A;
+  --color-surface-variant: #E8F2EC;
+  --color-on-surface-variant: #475569;
+
+  --color-outline: #94A3B8;
+  --color-outline-variant: #E2E8F0;
+
+  --color-forest-green: #144432;
+  --color-golden-yellow: #E8B93C;
+  --color-golden-tint: #E2ECE6;
+
+  --color-success: #047857;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #ECFDF5;
+  --color-on-success-container: #065F46;
+
+  --color-warning: #B45309;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFFBEB;
+  --color-on-warning-container: #92400E;
+
+  --color-error: #BE123C;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFF1F2;
+  --color-on-error-container: #9F1239;
+
+  /* Crisp Enterprise Geometry */
+  --radius-sm: 4px;
+  --radius-DEFAULT: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-full: 9999px;
+
+  /* Tighter, Information-Dense Enterprise Rhythm */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 14px;
+  --spacing-gutter-lg: 20px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section-sm: 24px;
+  --spacing-section-lg: 32px;
+  --spacing-page-margin: 24px;
+
+  /* Modern Institutional Typography */
+  --font-display: "Newsreader", Georgia, serif;
+  --font-headline: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-title: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Refined Type Scale (No Bloated Display Slabs) */
+  --text-display-lg: 30px;
+  --text-display-lg--line-height: 36px;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 24px;
+  --text-display-lg-mobile--line-height: 30px;
+  --text-display-lg-mobile--letter-spacing: -0.02em;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 22px;
+  --text-headline-lg--line-height: 28px;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-lg-mobile: 19px;
+  --text-headline-lg-mobile--line-height: 26px;
+  --text-headline-lg-mobile--letter-spacing: -0.015em;
+  --text-headline-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 25px;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 16px;
+  --text-title-lg--line-height: 22px;
+  --text-title-lg--letter-spacing: -0.01em;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 14px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--letter-spacing: -0.005em;
+  --text-title-md--font-weight: 600;
+
+  --text-title-sm: 13px;
+  --text-title-sm--line-height: 18px;
+  --text-title-sm--font-weight: 600;
+
+  --text-body-lg: 14.5px;
+  --text-body-lg--line-height: 22px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 13.5px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12.5px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 13px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--letter-spacing: 0px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.01em;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.02em;
+  --text-label-sm--font-weight: 600;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--font-weight: 500;
+}
+
+@layer base {
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+
+  /* Modern PHP / Laravel Filament Data Table Polish across all pages */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  table thead th {
+    font-size: 11px !important;
+    line-height: 16px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B !important;
+    background-color: #F8FAFC;
+  }
+
+  table tbody tr {
+    transition: background-color 120ms ease-out;
+  }
+
+  table tbody tr:hover {
+    background-color: #F8FAFC;
+  }
+
+  /* Crisp Enterprise Form Inputs */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"],
+  select,
+  textarea {
+    transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  input[type="password"]:focus,
+  input[type="search"]:focus,
+  input[type="number"]:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #0B2E21 !important;
+    box-shadow: 0 0 0 3px rgba(11, 46, 33, 0.11);
+  }
+}
+
+/* Subtle institutional paper/grid accent utility */
+.bg-institutional-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Crisp custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}

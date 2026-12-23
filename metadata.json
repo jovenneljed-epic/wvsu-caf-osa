@@ -1,0 +1,6 @@
+{
+  "name": "WVSU-CAF OSA CONNECT",
+  "description": "Official Digital Student Affairs Platform for West Visayas State University — College of Agriculture and Forestry (Lambunao, Iloilo).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

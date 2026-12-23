@@ -174,11 +174,20 @@ export interface PersonnelMember {
   photoUrl?: string | null;
 }
 
+export type OrganizationCategory =
+  | 'Governance'
+  | 'Academic'
+  | 'Environmental'
+  | 'Socio-Cultural'
+  | 'Sports & Recreation';
+
+export type OrganizationStatus = 'Accredited' | 'Renewal Review' | 'Suspended';
+
 export interface StudentOrganization {
   id: string;
   name: string;
-  category: 'Governance' | 'Academic' | 'Environmental';
-  status: 'Accredited' | 'Renewal Review';
+  category: OrganizationCategory;
+  status: OrganizationStatus;
   description: string;
   footerNote: string;
 }

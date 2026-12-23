@@ -173,6 +173,18 @@ interface OsaContextValue extends OsaDataState {
   updatePersonnelMember: (updated: PersonnelMember) => Promise<void>;
   uploadPersonnelPhoto: (personnelId: string, file: File) => Promise<string>;
   removePersonnelPhoto: (personnelId: string) => Promise<void>;
+  createOrganization: (payload: {
+    name: string;
+    category: StudentOrganization['category'];
+    status: StudentOrganization['status'];
+    description: string;
+    footerNote?: string;
+  }) => Promise<StudentOrganization>;
+  updateOrganization: (
+    id: string,
+    patch: Partial<Omit<StudentOrganization, 'id'>>,
+  ) => Promise<StudentOrganization>;
+  deleteOrganization: (id: string) => Promise<void>;
   submitOrgAccreditation: (orgName: string, appType: string) => Promise<string>;
   submitActivityProposal: (title: string, scheduleAndVenue: string) => Promise<string>;
   endorseActivityProposal: (
@@ -593,6 +605,34 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
     await refreshData();
   };
 
+  const createOrganization: OsaContextValue['createOrganization'] = async (payload) => {
+    const res = await apiRequest<{ organization: StudentOrganization }>('/api/organizations', {
+      method: 'POST',
+      body: payload,
+    });
+    await refreshData();
+    return res.organization;
+  };
+
+  const updateOrganization: OsaContextValue['updateOrganization'] = async (id, patch) => {
+    const res = await apiRequest<{ organization: StudentOrganization }>(
+      `/api/organizations/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: patch,
+      },
+    );
+    await refreshData();
+    return res.organization;
+  };
+
+  const deleteOrganization = async (id: string) => {
+    await apiRequest(`/api/organizations/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    await refreshData();
+  };
+
   const submitOrgAccreditation = async (orgName: string, appType: string) => {
     const res = await apiRequest<{ refNo: string }>('/api/organizations/accreditation', {
       method: 'POST',
@@ -816,6 +856,9 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
         updatePersonnelMember,
         uploadPersonnelPhoto,
         removePersonnelPhoto,
+        createOrganization,
+        updateOrganization,
+        deleteOrganization,
         submitOrgAccreditation,
         submitActivityProposal,
         endorseActivityProposal,

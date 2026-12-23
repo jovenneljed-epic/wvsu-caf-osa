@@ -2219,6 +2219,142 @@ export class OsaDataStore {
     return { buffer: fs.readFileSync(fullPath), mimeType };
   }
 
+  public async createOrganization(
+    input: {
+      name: string;
+      category: StudentOrganization['category'];
+      status: StudentOrganization['status'];
+      description: string;
+      footerNote?: string;
+    },
+    actor: UserAccount,
+  ): Promise<StudentOrganization> {
+    const name = (input.name || '').trim();
+    const description = (input.description || '').trim();
+    if (!name || !description) {
+      throw new Error('Organization name and description are required.');
+    }
+
+    const org: StudentOrganization = {
+      id: `org-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
+      name,
+      category: input.category || 'Academic',
+      status: input.status || 'Accredited',
+      description,
+      footerNote: (input.footerNote || '').trim() || `Added by ${actor.fullName} • ${formatShortDate()}`,
+    };
+
+    if (this.isSupabaseMode()) {
+      const { error } = await this.supabaseAdmin!.from('organizations').insert({
+        id: org.id,
+        name: org.name,
+        category: org.category,
+        status: org.status,
+        description: org.description,
+        footer_note: org.footerNote,
+      });
+      if (error) throw new Error(error.message);
+    } else {
+      this.localDb.organizations.unshift(org);
+      this.saveLocalDb();
+    }
+
+    await this.logAuditEvent(
+      `Added student organization "${org.name}" (${org.category} • ${org.status})`,
+      actor.fullName,
+      actor.role === 'admin' ? 'OSA Administrator' : 'Organization Coordinator',
+    );
+    return org;
+  }
+
+  public async updateOrganization(
+    id: string,
+    patch: Partial<Omit<StudentOrganization, 'id'>>,
+    actor: UserAccount,
+  ): Promise<StudentOrganization> {
+    if (this.isSupabaseMode()) {
+      const dbPatch: Record<string, any> = {};
+      if (patch.name !== undefined) dbPatch.name = patch.name.trim();
+      if (patch.category !== undefined) dbPatch.category = patch.category;
+      if (patch.status !== undefined) dbPatch.status = patch.status;
+      if (patch.description !== undefined) dbPatch.description = patch.description.trim();
+      if (patch.footerNote !== undefined) dbPatch.footer_note = patch.footerNote.trim();
+
+      const { data, error } = await this.supabaseAdmin!
+        .from('organizations')
+        .update(dbPatch)
+        .eq('id', id)
+        .select('*')
+        .single();
+      if (error || !data) throw new Error(error?.message || 'Organization not found.');
+
+      const updated: StudentOrganization = {
+        id: String(data.id),
+        name: String(data.name),
+        category: data.category,
+        status: data.status,
+        description: String(data.description || ''),
+        footerNote: String(data.footer_note || ''),
+      };
+      await this.logAuditEvent(
+        `Updated student organization "${updated.name}" (${updated.category} • ${updated.status})`,
+        actor.fullName,
+        actor.role === 'admin' ? 'OSA Administrator' : 'Organization Coordinator',
+      );
+      return updated;
+    }
+
+    const found = this.localDb.organizations.find((o) => o.id === id);
+    if (!found) throw new Error('Organization not found.');
+    if (patch.name !== undefined) {
+      if (!patch.name.trim()) throw new Error('Organization name cannot be empty.');
+      found.name = patch.name.trim();
+    }
+    if (patch.category !== undefined) found.category = patch.category;
+    if (patch.status !== undefined) found.status = patch.status;
+    if (patch.description !== undefined) {
+      if (!patch.description.trim()) throw new Error('Organization description cannot be empty.');
+      found.description = patch.description.trim();
+    }
+    if (patch.footerNote !== undefined) found.footerNote = patch.footerNote.trim();
+
+    this.saveLocalDb();
+    await this.logAuditEvent(
+      `Updated student organization "${found.name}" (${found.category} • ${found.status})`,
+      actor.fullName,
+      actor.role === 'admin' ? 'OSA Administrator' : 'Organization Coordinator',
+    );
+    return { ...found };
+  }
+
+  public async deleteOrganization(id: string, actor: UserAccount): Promise<void> {
+    if (this.isSupabaseMode()) {
+      const { data: existing } = await this.supabaseAdmin!
+        .from('organizations')
+        .select('name')
+        .eq('id', id)
+        .maybeSingle();
+      const { error } = await this.supabaseAdmin!.from('organizations').delete().eq('id', id);
+      if (error) throw new Error(error.message);
+      await this.logAuditEvent(
+        `Deleted student organization "${existing?.name || id}"`,
+        actor.fullName,
+        actor.role === 'admin' ? 'OSA Administrator' : 'Organization Coordinator',
+      );
+      return;
+    }
+
+    const idx = this.localDb.organizations.findIndex((o) => o.id === id);
+    if (idx === -1) throw new Error('Organization not found.');
+    const [removed] = this.localDb.organizations.splice(idx, 1);
+    this.saveLocalDb();
+    await this.logAuditEvent(
+      `Deleted student organization "${removed.name}"`,
+      actor.fullName,
+      actor.role === 'admin' ? 'OSA Administrator' : 'Organization Coordinator',
+    );
+  }
+
   public async submitOrgAccreditation(
     orgName: string,
     appType: string,

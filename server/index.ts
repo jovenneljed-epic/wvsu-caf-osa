@@ -442,6 +442,37 @@ app.get('/api/personnel/photos/:filename', async (req, res) => {
   }
 });
 
+app.post('/api/organizations', requirePermission('canManageOrganizations'), async (req, res) => {
+  try {
+    const organization = await store.createOrganization(req.body || {}, req.authUser!);
+    res.status(201).json({ organization });
+  } catch (err: any) {
+    res.status(400).json({ error: err?.message || 'Failed to add student organization.' });
+  }
+});
+
+app.patch('/api/organizations/:id', requirePermission('canManageOrganizations'), async (req, res) => {
+  try {
+    const organization = await store.updateOrganization(
+      String(req.params.id),
+      req.body || {},
+      req.authUser!,
+    );
+    res.json({ organization });
+  } catch (err: any) {
+    res.status(400).json({ error: err?.message || 'Failed to update student organization.' });
+  }
+});
+
+app.delete('/api/organizations/:id', requirePermission('canManageOrganizations'), async (req, res) => {
+  try {
+    await store.deleteOrganization(String(req.params.id), req.authUser!);
+    res.json({ ok: true });
+  } catch (err: any) {
+    res.status(400).json({ error: err?.message || 'Failed to delete student organization.' });
+  }
+});
+
 app.post('/api/organizations/accreditation', async (req, res) => {
   try {
     const { orgName, appType } = req.body || {};

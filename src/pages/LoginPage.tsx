@@ -119,10 +119,11 @@ export function LoginPage({ portalRole }: { portalRole?: UserRole }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Reset form errors & mode cleanly when switching between Student / Faculty / Admin login portals
+  // Reset form fields, errors & mode cleanly when switching between Student / Faculty / Admin login portals
   useEffect(() => {
     setError(null);
     setNotice(null);
+    setIdentifier('');
     setPassword('');
     if (activeRole === 'admin') {
       setMode('login');

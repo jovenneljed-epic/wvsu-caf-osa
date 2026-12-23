@@ -152,11 +152,12 @@ export function HomePage() {
               </span>
             </div>
 
-            <div className="flex items-start gap-3.5">
+            <div className="flex items-center gap-4">
               <img
-                src={ASSETS.officialSeal}
+                src={ASSETS.officialSealHiRes}
+                srcSet={ASSETS.officialSealSrcSet}
                 alt="WVSU-CAF Official Seal"
-                className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover bg-white ring-2 ring-[#0B2E21]/15 shadow-xs shrink-0"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-contain bg-white p-0.5 ring-2 ring-[#0B2E21]/15 shadow-sm shrink-0"
               />
               <h1 className="font-display text-[26px] sm:text-[32px] leading-[1.15] font-bold text-slate-900 tracking-tight">
                 Office of Student Affairs Information System

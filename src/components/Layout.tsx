@@ -326,22 +326,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#0B2E21] text-white select-none">
       {/* Institutional Crest Header */}
-      <div className="h-14 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
+      <div className="py-3 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
+          className="flex items-center gap-3 min-w-0 text-left cursor-pointer"
         >
           <img
             src={ASSETS.officialSeal}
+            srcSet={ASSETS.officialSealSrcSet}
             alt="WVSU-CAF Official Seal"
-            className="w-9 h-9 rounded-full object-cover bg-white shrink-0 ring-2 ring-[#E8B93C]/60 shadow-xs"
+            className="w-12 h-12 rounded-full object-contain bg-white p-0.5 shrink-0 ring-2 ring-[#E8B93C]/70 shadow-sm"
           />
           <div className="flex flex-col min-w-0">
-            <span className="font-display text-[14px] font-bold tracking-tight text-white leading-tight truncate">
+            <span className="font-display text-[15px] font-bold tracking-tight text-white leading-tight truncate">
               WVSU-CAF OSA
             </span>
-            <span className="text-[10.5px] text-[#9CC0B0] tracking-wide truncate">
+            <span className="text-[11px] text-[#9CC0B0] tracking-wide truncate">
               Student Affairs System
             </span>
           </div>

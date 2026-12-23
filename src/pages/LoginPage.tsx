@@ -140,9 +140,10 @@ export function LoginPage() {
           <div className="relative flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <img
-                src={ASSETS.officialSeal}
+                src={ASSETS.officialSealHiRes}
+                srcSet={ASSETS.officialSealSrcSet}
                 alt="WVSU-CAF Official Seal"
-                className="relative z-10 w-14 h-14 rounded-full object-cover bg-white ring-2 ring-[#E8B93C]/70 shadow-sm shrink-0"
+                className="relative z-10 w-20 h-20 rounded-full object-contain bg-white p-0.5 ring-2 ring-[#E8B93C]/80 shadow-md shrink-0"
               />
               <div>
                 <div className="font-display text-[17px] font-bold leading-tight">WVSU-CAF OSA</div>

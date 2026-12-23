@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useOsa } from '../context/OsaContext';
-import { buildOfficialFormTemplate, triggerTextDownload } from '../data/initialData';
+import { triggerTextDownload } from '../data/initialData';
 import type {
   ScholarshipAttachment,
   ScholarshipProgram,
@@ -65,6 +65,9 @@ export function ScholarshipsPage() {
     createScholarshipProgram,
     updateScholarshipProgram,
     deleteScholarshipProgram,
+    uploadScholarshipProgramFile,
+    removeScholarshipProgramFile,
+    downloadScholarshipProgramFile,
     submitScholarshipApplication,
     openScholarshipAttachment,
     updateScholarshipStatus,
@@ -73,6 +76,7 @@ export function ScholarshipsPage() {
   const canCoordinateScholarships = hasPermission('canManageScholarships');
   const [activeTab, setActiveTab] = useState<SchTab>('browse');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const modalFileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Scholarship Programs CRUD state
   const [programSearch, setProgramSearch] = useState('');
@@ -86,6 +90,9 @@ export function ScholarshipsPage() {
   const [offerEligibility, setOfferEligibility] = useState('');
   const [offerRequirements, setOfferRequirements] = useState('');
   const [offerDownloadLabel, setOfferDownloadLabel] = useState('Application Form & Checklist');
+  const [offerFile, setOfferFile] = useState<File | null>(null);
+  const [removeExistingOfferFile, setRemoveExistingOfferFile] = useState(false);
+  const [uploadingOfferId, setUploadingOfferId] = useState<string | null>(null);
   const [savingOffer, setSavingOffer] = useState(false);
   const [deletingOffer, setDeletingOffer] = useState<ScholarshipProgram | null>(null);
   const [deletingOfferBusy, setDeletingOfferBusy] = useState(false);
@@ -143,6 +150,8 @@ export function ScholarshipsPage() {
     setOfferEligibility('');
     setOfferRequirements('');
     setOfferDownloadLabel('Application Form & Checklist');
+    setOfferFile(null);
+    setRemoveExistingOfferFile(false);
     setOfferModalOpen(true);
   };
 
@@ -156,6 +165,8 @@ export function ScholarshipsPage() {
     setOfferEligibility(prog.eligibility);
     setOfferRequirements(prog.requirements);
     setOfferDownloadLabel(prog.downloadLabel);
+    setOfferFile(null);
+    setRemoveExistingOfferFile(false);
     setOfferModalOpen(true);
   };
 
@@ -175,17 +186,50 @@ export function ScholarshipsPage() {
       };
       if (editingOffer) {
         const updated = await updateScholarshipProgram(editingOffer.id, payload);
-        showOfferToast('success', `Updated scholarship offer "${updated.title}".`);
+        if (offerFile) {
+          await uploadScholarshipProgramFile(updated.id, offerFile);
+        } else if (removeExistingOfferFile && editingOffer.formStoragePath) {
+          await removeScholarshipProgramFile(updated.id);
+        }
+        showOfferToast(
+          'success',
+          offerFile
+            ? `Updated "${updated.title}" and imported "${offerFile.name}".`
+            : `Updated scholarship offer "${updated.title}".`,
+        );
       } else {
         const created = await createScholarshipProgram(payload);
-        showOfferToast('success', `Added new scholarship offer "${created.title}" — now live for students!`);
+        if (offerFile) {
+          await uploadScholarshipProgramFile(created.id, offerFile);
+        }
+        showOfferToast(
+          'success',
+          offerFile
+            ? `Added "${created.title}" with imported file "${offerFile.name}" — now live for students!`
+            : `Added new scholarship offer "${created.title}" — now live for students!`,
+        );
       }
       setOfferModalOpen(false);
       setEditingOffer(null);
+      setOfferFile(null);
+      setRemoveExistingOfferFile(false);
     } catch (err: any) {
       showOfferToast('error', err?.message || 'Unable to save scholarship program.');
     } finally {
       setSavingOffer(false);
+    }
+  };
+
+  const handleQuickImportOfferFile = async (prog: ScholarshipProgram, file: File | null) => {
+    if (!file) return;
+    setUploadingOfferId(prog.id);
+    try {
+      await uploadScholarshipProgramFile(prog.id, file);
+      showOfferToast('success', `Imported "${file.name}" for "${prog.title}". Students can now download it!`);
+    } catch (err: any) {
+      showOfferToast('error', err?.message || 'Failed to import PDF or file.');
+    } finally {
+      setUploadingOfferId(null);
     }
   };
 
@@ -233,11 +277,18 @@ export function ScholarshipsPage() {
     document.getElementById('apply-form')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleDownloadForm = (label: string, programTitle: string) => {
-    const filename = `${programTitle.replace(/[^a-z0-9]+/gi, '_')}_${label.replace(/[^a-z0-9]+/gi, '_')}.txt`;
-    triggerTextDownload(filename, buildOfficialFormTemplate(`${programTitle} — ${label}`));
-    setDownloadNotice(`Downloaded "${programTitle} — ${label}".`);
-    setTimeout(() => setDownloadNotice(null), 4000);
+  const handleDownloadForm = async (prog: ScholarshipProgram, preview = false) => {
+    try {
+      await downloadScholarshipProgramFile(prog, preview);
+      setDownloadNotice(
+        preview
+          ? `Opened "${prog.formFileName || prog.downloadLabel}" in a new tab.`
+          : `Downloaded "${prog.formFileName || `${prog.title} — ${prog.downloadLabel}`}".`,
+      );
+      setTimeout(() => setDownloadNotice(null), 4000);
+    } catch (err: any) {
+      showOfferToast('error', err?.message || 'Unable to download scholarship form.');
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -548,6 +599,30 @@ export function ScholarshipsPage() {
                       </div>
                     </div>
                     <footer className="pt-gutter-md border-t border-outline-variant flex flex-col gap-3">
+                      {sch.formFileName && (
+                        <div className="rounded-md bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <FileText className="w-3.5 h-3.5 text-[#0B2E21] shrink-0" />
+                            <span className="font-medium text-slate-800 truncate">{sch.formFileName}</span>
+                            {sch.formFileSize && (
+                              <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                                ({sch.formFileSize})
+                              </span>
+                            )}
+                          </div>
+                          {(sch.formMimeType?.includes('pdf') || sch.formMimeType?.startsWith('image/')) && (
+                            <button
+                              type="button"
+                              onClick={() => void handleDownloadForm(sch, true)}
+                              className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0B2E21] hover:underline shrink-0 cursor-pointer"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                              <span>Preview</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+
                       <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
                         <button
                           type="button"
@@ -561,7 +636,7 @@ export function ScholarshipsPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDownloadForm(sch.downloadLabel, sch.title)}
+                          onClick={() => void handleDownloadForm(sch, false)}
                           className="inline-flex items-center gap-gutter-xs font-body text-label-lg text-primary hover:underline cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -572,7 +647,32 @@ export function ScholarshipsPage() {
                       </div>
 
                       {canCoordinateScholarships && (
-                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#0B2E21]/30 bg-[#E8F2EC] hover:bg-[#DCECE2] text-[12px] font-semibold text-[#0B2E21] transition-colors cursor-pointer">
+                            {uploadingOfferId === sch.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Upload className="w-3.5 h-3.5" />
+                            )}
+                            <span>
+                              {uploadingOfferId === sch.id
+                                ? 'Importing...'
+                                : sch.formFileName
+                                  ? 'Replace PDF / File'
+                                  : 'Import PDF / File'}
+                            </span>
+                            <input
+                              type="file"
+                              accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.txt,.csv"
+                              disabled={uploadingOfferId === sch.id}
+                              onChange={(e) => {
+                                const f = e.target.files?.[0] || null;
+                                e.target.value = '';
+                                void handleQuickImportOfferFile(sch, f);
+                              }}
+                              className="hidden"
+                            />
+                          </label>
                           <button
                             type="button"
                             onClick={() => openEditOfferModal(sch)}
@@ -1252,6 +1352,84 @@ export function ScholarshipsPage() {
                   placeholder="Application Form & Checklist"
                   className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#0B2E21] focus:outline-none"
                 />
+              </div>
+
+              {/* Import Real PDF / Official Form File */}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[12.5px] font-semibold text-slate-800">
+                  Import PDF or Official Form File (PDF, DOCX, XLSX, PNG/JPG — max 25 MB)
+                </span>
+                <div className="rounded-md border border-dashed border-slate-300 bg-slate-50 p-3.5 flex flex-col gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="sch-offer-file-input"
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-white border border-slate-300 hover:border-[#0B2E21] text-[12.5px] font-semibold text-[#0B2E21] cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{offerFile ? 'Change Selected File' : 'Import PDF / File'}</span>
+                    </label>
+                    <input
+                      ref={modalFileInputRef}
+                      id="sch-offer-file-input"
+                      type="file"
+                      accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.txt,.csv"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0] || null;
+                        if (f) {
+                          setOfferFile(f);
+                          setRemoveExistingOfferFile(false);
+                        }
+                      }}
+                      className="hidden"
+                    />
+                    <span className="text-[11.5px] text-slate-500">
+                      Students download this file directly from the scholarship card
+                    </span>
+                  </div>
+
+                  {offerFile ? (
+                    <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded px-3 py-2 text-[12px]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FileText className="w-4 h-4 text-emerald-700 shrink-0" />
+                        <span className="font-semibold text-emerald-950 truncate">{offerFile.name}</span>
+                        <span className="font-mono text-[11px] text-emerald-700 shrink-0">
+                          ({formatBytes(offerFile.size)})
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOfferFile(null);
+                          if (modalFileInputRef.current) modalFileInputRef.current.value = '';
+                        }}
+                        className="text-rose-700 hover:underline font-semibold shrink-0 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : editingOffer?.formFileName && !removeExistingOfferFile ? (
+                    <div className="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded px-3 py-2 text-[12px]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FileText className="w-4 h-4 text-[#0B2E21] shrink-0" />
+                        <span className="font-medium text-slate-800 truncate">
+                          Current file: {editingOffer.formFileName}
+                        </span>
+                        {editingOffer.formFileSize && (
+                          <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                            ({editingOffer.formFileSize})
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setRemoveExistingOfferFile(true)}
+                        className="text-rose-700 hover:underline font-semibold shrink-0 cursor-pointer"
+                      >
+                        Remove File
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">

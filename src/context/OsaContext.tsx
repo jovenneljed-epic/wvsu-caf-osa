@@ -171,6 +171,9 @@ interface OsaContextValue extends OsaDataState {
     patch: Partial<Omit<ScholarshipProgram, 'id'>>,
   ) => Promise<ScholarshipProgram>;
   deleteScholarshipProgram: (id: string) => Promise<void>;
+  uploadScholarshipProgramFile: (programId: string, file: File) => Promise<ScholarshipProgram>;
+  removeScholarshipProgramFile: (programId: string) => Promise<ScholarshipProgram>;
+  downloadScholarshipProgramFile: (program: ScholarshipProgram, preview?: boolean) => Promise<void>;
   submitScholarshipApplication: (payload: {
     studentId: string;
     applicantName: string;
@@ -556,6 +559,64 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
     await refreshData();
   };
 
+  const uploadScholarshipProgramFile: OsaContextValue['uploadScholarshipProgramFile'] = async (
+    programId,
+    file,
+  ) => {
+    const token = getStoredToken();
+    const formData = new FormData();
+    formData.append('file', file);
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const res = await fetch(`/api/scholarship-programs/${encodeURIComponent(programId)}/file`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error || 'Failed to import scholarship file.');
+    }
+    await refreshData();
+    return data.program as ScholarshipProgram;
+  };
+
+  const removeScholarshipProgramFile: OsaContextValue['removeScholarshipProgramFile'] = async (
+    programId,
+  ) => {
+    const res = await apiRequest<{ program: ScholarshipProgram }>(
+      `/api/scholarship-programs/${encodeURIComponent(programId)}/file`,
+      { method: 'DELETE' },
+    );
+    await refreshData();
+    return res.program;
+  };
+
+  const downloadScholarshipProgramFile: OsaContextValue['downloadScholarshipProgramFile'] = async (
+    program,
+    preview = false,
+  ) => {
+    const blob = await apiFetchBlob(
+      `/api/scholarship-programs/${encodeURIComponent(program.id)}/download${preview ? '?preview=1' : ''}`,
+    );
+    const url = URL.createObjectURL(blob);
+    if (preview) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = url;
+    a.download =
+      program.formFileName ||
+      `${program.title.replace(/[^a-z0-9]+/gi, '_')}_${program.downloadLabel.replace(/[^a-z0-9]+/gi, '_')}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+
   const submitScholarshipApplication: OsaContextValue['submitScholarshipApplication'] = async (payload) => {
     let attachments: ScholarshipAttachment[] = [];
     if (payload.rawFiles && payload.rawFiles.length > 0) {
@@ -901,6 +962,9 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
         createScholarshipProgram,
         updateScholarshipProgram,
         deleteScholarshipProgram,
+        uploadScholarshipProgramFile,
+        removeScholarshipProgramFile,
+        downloadScholarshipProgramFile,
         submitScholarshipApplication,
         openScholarshipAttachment,
         updateScholarshipStatus,

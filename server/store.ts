@@ -2035,6 +2035,24 @@ export class OsaDataStore {
     const idx = this.localDb.scholarshipPrograms.findIndex((p) => p.id === id);
     if (idx === -1) throw new Error('Scholarship program not found.');
     const [removed] = this.localDb.scholarshipPrograms.splice(idx, 1);
+    if (removed.formStoragePath) {
+      const safeName = path.basename(removed.formStoragePath);
+      if (this.isMssqlMode()) {
+        try {
+          await this.mssql.deleteFileBlob('scholarship-forms', safeName);
+        } catch {
+          // ignore
+        }
+      }
+      const fullPath = path.resolve(import.meta.dirname, 'data', 'uploads', 'scholarship-forms', safeName);
+      if (fs.existsSync(fullPath)) {
+        try {
+          fs.unlinkSync(fullPath);
+        } catch {
+          // ignore
+        }
+      }
+    }
     this.localDb.settings = { ...this.localDb.settings, scholarshipProgramsInitialized: true };
     this.saveLocalDb();
 
@@ -2043,6 +2061,159 @@ export class OsaDataStore {
       actor.fullName,
       actor.role === 'admin' ? 'OSA Administrator' : 'Scholarship Coordinator',
     );
+  }
+
+  public async uploadScholarshipProgramFile(
+    programId: string,
+    file: { originalname: string; mimetype: string; size: number; buffer: Buffer },
+    actor: UserAccount,
+  ): Promise<ScholarshipProgram> {
+    if (!Array.isArray(this.localDb.scholarshipPrograms)) {
+      this.localDb.scholarshipPrograms = SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p }));
+    }
+    const found = this.localDb.scholarshipPrograms.find((p) => p.id === programId);
+    if (!found) throw new Error('Scholarship program not found.');
+
+    if (file.size > 25 * 1024 * 1024) {
+      throw new Error('File exceeds the 25 MB upload limit.');
+    }
+
+    const ext = (path.extname(file.originalname) || '').toLowerCase();
+    const safeBase = path
+      .basename(file.originalname, ext)
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .slice(0, 50);
+    const storageKey = `${Date.now()}-${crypto.randomBytes(3).toString('hex')}-${safeBase || 'form'}${ext}`;
+
+    // Clean up previous attached file if replacing
+    if (found.formStoragePath) {
+      const oldSafe = path.basename(found.formStoragePath);
+      if (this.isMssqlMode()) {
+        try {
+          await this.mssql.deleteFileBlob('scholarship-forms', oldSafe);
+        } catch {
+          // ignore
+        }
+      }
+      const oldFull = path.resolve(import.meta.dirname, 'data', 'uploads', 'scholarship-forms', oldSafe);
+      if (fs.existsSync(oldFull)) {
+        try {
+          fs.unlinkSync(oldFull);
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    if (this.isMssqlMode()) {
+      await this.mssql.saveFileBlob(
+        'scholarship-forms',
+        storageKey,
+        file.originalname,
+        file.mimetype || 'application/octet-stream',
+        file.buffer,
+      );
+    } else {
+      const uploadDir = path.resolve(import.meta.dirname, 'data', 'uploads', 'scholarship-forms');
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      fs.writeFileSync(path.join(uploadDir, storageKey), file.buffer);
+    }
+
+    found.formStoragePath = storageKey;
+    found.formFileName = file.originalname;
+    found.formMimeType = file.mimetype || 'application/octet-stream';
+    found.formFileSize = this.formatFileSize(file.size);
+    this.localDb.settings = { ...this.localDb.settings, scholarshipProgramsInitialized: true };
+    this.saveLocalDb();
+
+    await this.logAuditEvent(
+      `Imported official form file "${file.originalname}" (${found.formFileSize}) for scholarship "${found.title}"`,
+      actor.fullName,
+      actor.role === 'admin' ? 'OSA Administrator' : 'Scholarship Coordinator',
+    );
+    return { ...found };
+  }
+
+  public async removeScholarshipProgramFile(programId: string, actor: UserAccount): Promise<ScholarshipProgram> {
+    if (!Array.isArray(this.localDb.scholarshipPrograms)) {
+      this.localDb.scholarshipPrograms = SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p }));
+    }
+    const found = this.localDb.scholarshipPrograms.find((p) => p.id === programId);
+    if (!found) throw new Error('Scholarship program not found.');
+
+    if (found.formStoragePath) {
+      const oldSafe = path.basename(found.formStoragePath);
+      if (this.isMssqlMode()) {
+        try {
+          await this.mssql.deleteFileBlob('scholarship-forms', oldSafe);
+        } catch {
+          // ignore
+        }
+      }
+      const oldFull = path.resolve(import.meta.dirname, 'data', 'uploads', 'scholarship-forms', oldSafe);
+      if (fs.existsSync(oldFull)) {
+        try {
+          fs.unlinkSync(oldFull);
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    found.formStoragePath = null;
+    found.formFileName = null;
+    found.formMimeType = null;
+    found.formFileSize = null;
+    this.saveLocalDb();
+
+    await this.logAuditEvent(
+      `Removed attached form file from scholarship "${found.title}"`,
+      actor.fullName,
+      actor.role === 'admin' ? 'OSA Administrator' : 'Scholarship Coordinator',
+    );
+    return { ...found };
+  }
+
+  public async getScholarshipProgramFileBuffer(
+    programId: string,
+  ): Promise<{ buffer: Buffer; mimeType: string; filename: string }> {
+    if (!Array.isArray(this.localDb.scholarshipPrograms)) {
+      this.localDb.scholarshipPrograms = SCHOLARSHIP_PROGRAMS.map((p) => ({ ...p }));
+    }
+    const found = this.localDb.scholarshipPrograms.find((p) => p.id === programId);
+    if (!found) throw new Error('Scholarship program not found.');
+
+    if (found.formStoragePath) {
+      const safeName = path.basename(found.formStoragePath);
+      if (this.isMssqlMode()) {
+        const blob = await this.mssql.getFileBlob('scholarship-forms', safeName);
+        if (blob) {
+          return {
+            buffer: blob.buffer,
+            mimeType: found.formMimeType || blob.mimeType,
+            filename: found.formFileName || blob.fileName,
+          };
+        }
+      }
+      const fullPath = path.resolve(import.meta.dirname, 'data', 'uploads', 'scholarship-forms', safeName);
+      if (fs.existsSync(fullPath)) {
+        return {
+          buffer: fs.readFileSync(fullPath),
+          mimeType: found.formMimeType || 'application/octet-stream',
+          filename: found.formFileName || safeName,
+        };
+      }
+    }
+
+    // Fallback to official checklist text if no custom file uploaded yet
+    const fallbackName = `${found.title.replace(/[^a-z0-9]+/gi, '_')}_${found.downloadLabel.replace(/[^a-z0-9]+/gi, '_')}.txt`;
+    return {
+      buffer: Buffer.from(buildOfficialFormTemplate(`${found.title} — ${found.downloadLabel}`), 'utf8'),
+      mimeType: 'text/plain;charset=utf-8',
+      filename: fallbackName,
+    };
   }
 
   public async submitScholarshipApplication(

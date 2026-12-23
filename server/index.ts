@@ -364,6 +364,62 @@ app.delete('/api/scholarship-programs/:id', requirePermission('canManageScholars
   }
 });
 
+app.post(
+  '/api/scholarship-programs/:id/file',
+  requirePermission('canManageScholarships'),
+  resourceUpload.single('file'),
+  async (req, res) => {
+    try {
+      const file = req.file;
+      if (!file) {
+        res.status(400).json({ error: 'Please select a PDF or document file to import.' });
+        return;
+      }
+      const program = await store.uploadScholarshipProgramFile(
+        String(req.params.id),
+        {
+          originalname: file.originalname,
+          mimetype: file.mimetype,
+          size: file.size,
+          buffer: file.buffer,
+        },
+        req.authUser!,
+      );
+      res.status(201).json({ program });
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'Failed to import scholarship form file.' });
+    }
+  },
+);
+
+app.delete(
+  '/api/scholarship-programs/:id/file',
+  requirePermission('canManageScholarships'),
+  async (req, res) => {
+    try {
+      const program = await store.removeScholarshipProgramFile(String(req.params.id), req.authUser!);
+      res.json({ program });
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message || 'Failed to remove attached scholarship file.' });
+    }
+  },
+);
+
+app.get('/api/scholarship-programs/:id/download', async (req, res) => {
+  try {
+    const { buffer, mimeType, filename } = await store.getScholarshipProgramFileBuffer(
+      String(req.params.id),
+    );
+    const disposition = req.query.preview === '1' ? 'inline' : 'attachment';
+    const safeName = filename.replace(/["\r\n]/g, '_');
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeName}"`);
+    res.send(buffer);
+  } catch (err: any) {
+    res.status(404).json({ error: err?.message || 'Scholarship file not found.' });
+  }
+});
+
 app.post('/api/scholarships/upload', upload.array('files', 5), async (req, res) => {
   try {
     const files = (req.files as Express.Multer.File[]) || [];

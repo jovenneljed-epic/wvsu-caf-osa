@@ -134,6 +134,10 @@ export interface ScholarshipProgram {
   eligibility: string;
   requirements: string;
   downloadLabel: string;
+  formStoragePath?: string | null;
+  formFileName?: string | null;
+  formMimeType?: string | null;
+  formFileSize?: string | null;
 }
 
 export type ScholarshipStatus =

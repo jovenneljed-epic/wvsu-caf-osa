@@ -125,6 +125,7 @@ interface OsaContextValue extends OsaDataState {
   currentUser: UserAccount | null;
   authLoading: boolean;
   dataLoading: boolean;
+  connectionError: string | null;
   navigateTo: (page: PageId, anchor?: string) => void;
   clearPendingAnchor: () => void;
   refreshData: () => Promise<void>;
@@ -301,6 +302,7 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [dataLoading, setDataLoading] = useState(true);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
   const [data, setData] = useState<OsaDataState>(DEFAULT_DATA);
 
   const refreshData = useCallback(async () => {
@@ -308,8 +310,9 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
     try {
       const payload = await apiRequest<OsaDataState>('/api/bootstrap');
       setData(payload);
-    } catch {
-      // Keep previous data if API is momentarily unavailable
+      setConnectionError(null);
+    } catch (err: any) {
+      setConnectionError(err?.message || 'Unable to reach WVSU-CAF OSA server.');
     } finally {
       setDataLoading(false);
     }
@@ -789,6 +792,7 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
         currentUser,
         authLoading,
         dataLoading,
+        connectionError,
         navigateTo,
         clearPendingAnchor,
         refreshData,

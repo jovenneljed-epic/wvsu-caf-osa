@@ -95,6 +95,20 @@ export function AdminAccountsSettingsPanel() {
   const [acadYear, setAcadYear] = useState(settings.currentAcademicYear);
   const [semester, setSemester] = useState(settings.currentSemester);
   const [portalNotice, setPortalNotice] = useState(settings.portalNotice);
+  const [maintenanceMode, setMaintenanceMode] = useState(Boolean(settings.maintenanceMode));
+  const [maintenanceTitle, setMaintenanceTitle] = useState(
+    settings.maintenanceTitle || 'Scheduled System Maintenance',
+  );
+  const [maintenanceMessage, setMaintenanceMessage] = useState(
+    settings.maintenanceMessage ||
+      'WVSU-CAF OSA CONNECT is temporarily offline while our team performs system maintenance and updates. Normal portal services will resume shortly.',
+  );
+  const [maintenanceExpectedEnd, setMaintenanceExpectedEnd] = useState(
+    settings.maintenanceExpectedEnd || '',
+  );
+  const [maintenanceContact, setMaintenanceContact] = useState(
+    settings.maintenanceContact || 'cafosa@wvsu.edu.ph • Office of Student Affairs, WVSU-CAF INAS Building',
+  );
   const [savingSettings, setSavingSettings] = useState(false);
 
   useEffect(() => {
@@ -105,6 +119,16 @@ export function AdminAccountsSettingsPanel() {
     setAcadYear(settings.currentAcademicYear);
     setSemester(settings.currentSemester);
     setPortalNotice(settings.portalNotice);
+    setMaintenanceMode(Boolean(settings.maintenanceMode));
+    setMaintenanceTitle(settings.maintenanceTitle || 'Scheduled System Maintenance');
+    setMaintenanceMessage(
+      settings.maintenanceMessage ||
+        'WVSU-CAF OSA CONNECT is temporarily offline while our team performs system maintenance and updates. Normal portal services will resume shortly.',
+    );
+    setMaintenanceExpectedEnd(settings.maintenanceExpectedEnd || '');
+    setMaintenanceContact(
+      settings.maintenanceContact || 'cafosa@wvsu.edu.ph • Office of Student Affairs, WVSU-CAF INAS Building',
+    );
   }, [settings]);
 
   const loadUsers = useCallback(async () => {
@@ -307,8 +331,20 @@ export function AdminAccountsSettingsPanel() {
         currentAcademicYear: acadYear.trim(),
         currentSemester: semester.trim(),
         portalNotice: portalNotice.trim(),
+        maintenanceMode,
+        maintenanceTitle: maintenanceTitle.trim() || 'Scheduled System Maintenance',
+        maintenanceMessage:
+          maintenanceMessage.trim() ||
+          'WVSU-CAF OSA CONNECT is temporarily offline for system maintenance. Please check back shortly.',
+        maintenanceExpectedEnd: maintenanceExpectedEnd.trim(),
+        maintenanceContact: maintenanceContact.trim(),
       });
-      setFeedback({ type: 'success', text: 'System & Account Security Settings saved.' });
+      setFeedback({
+        type: 'success',
+        text: maintenanceMode
+          ? 'Settings saved — System Maintenance / Shutdown Mode is now ACTIVE for non-admin users.'
+          : 'System & Account Security Settings saved.',
+      });
     } catch (err: any) {
       setFeedback({ type: 'error', text: err?.message || 'Unable to save system settings.' });
     } finally {
@@ -1040,6 +1076,134 @@ export function AdminAccountsSettingsPanel() {
                   placeholder="e.g., Enrollment clearance processing hours extended until 6:00 PM this week."
                   className="w-full rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm"
                 />
+              </div>
+
+              {/* System Maintenance / Emergency Shutdown Controls */}
+              <div
+                className={`rounded-md border p-4 flex flex-col gap-3 ${
+                  maintenanceMode
+                    ? 'bg-rose-50/70 border-rose-300'
+                    : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h4 className="font-headline text-title-md text-slate-900 flex items-center gap-2">
+                      <span className="material-symbols-outlined text-rose-700 text-title-md">
+                        power_settings_new
+                      </span>
+                      <span>System Maintenance &amp; Emergency Shutdown</span>
+                    </h4>
+                    <p className="font-body text-body-sm text-slate-600 mt-0.5">
+                      When enabled, students, faculty, and public visitors see the official Maintenance / Shutdown page while OSA Administrators stay logged in to fix issues.
+                    </p>
+                  </div>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                      maintenanceMode
+                        ? 'bg-rose-700 text-white'
+                        : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    {maintenanceMode ? 'SHUTDOWN ACTIVE' : 'System Online'}
+                  </span>
+                </div>
+
+                <label className="flex items-center gap-2.5 cursor-pointer bg-white border border-slate-200 rounded px-3 py-2.5">
+                  <input
+                    type="checkbox"
+                    checked={maintenanceMode}
+                    onChange={(e) => setMaintenanceMode(e.target.checked)}
+                    className="w-4 h-4 accent-rose-700"
+                  />
+                  <span className="font-body text-label-lg text-slate-900">
+                    Enable System Maintenance / Shutdown Page (pauses student, faculty &amp; public access)
+                  </span>
+                </label>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11.5px] font-medium text-slate-500">Quick Presets:</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMaintenanceTitle('Scheduled System Maintenance');
+                      setMaintenanceMessage(
+                        'WVSU-CAF OSA CONNECT is temporarily offline while our administrators perform scheduled upgrades and database maintenance. Normal portal operations will resume shortly.',
+                      );
+                    }}
+                    className="text-[11.5px] px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer"
+                  >
+                    Scheduled Maintenance
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMaintenanceTitle('Emergency System Shutdown');
+                      setMaintenanceMessage(
+                        'WVSU-CAF OSA CONNECT has been temporarily shut down to resolve a critical technical issue and protect institutional records. Please check back shortly or visit OSA Window 1.',
+                      );
+                    }}
+                    className="text-[11.5px] px-2.5 py-1 rounded border border-rose-200 bg-white hover:bg-rose-50 text-rose-800 cursor-pointer"
+                  >
+                    Emergency Shutdown
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="set-maint-title" className="text-[12px] font-semibold text-slate-700">
+                      Maintenance Page Heading
+                    </label>
+                    <input
+                      id="set-maint-title"
+                      type="text"
+                      value={maintenanceTitle}
+                      onChange={(e) => setMaintenanceTitle(e.target.value)}
+                      placeholder="Scheduled System Maintenance"
+                      className="w-full rounded border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="set-maint-eta" className="text-[12px] font-semibold text-slate-700">
+                      Expected Restoration Time (Optional)
+                    </label>
+                    <input
+                      id="set-maint-eta"
+                      type="text"
+                      value={maintenanceExpectedEnd}
+                      onChange={(e) => setMaintenanceExpectedEnd(e.target.value)}
+                      placeholder="e.g., Today at 5:00 PM PHT"
+                      className="w-full rounded border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="set-maint-msg" className="text-[12px] font-semibold text-slate-700">
+                    Public Maintenance / Shutdown Advisory Message
+                  </label>
+                  <textarea
+                    id="set-maint-msg"
+                    rows={3}
+                    value={maintenanceMessage}
+                    onChange={(e) => setMaintenanceMessage(e.target.value)}
+                    className="w-full rounded border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="set-maint-contact" className="text-[12px] font-semibold text-slate-700">
+                    Urgent Contact Information
+                  </label>
+                  <input
+                    id="set-maint-contact"
+                    type="text"
+                    value={maintenanceContact}
+                    onChange={(e) => setMaintenanceContact(e.target.value)}
+                    placeholder="cafosa@wvsu.edu.ph • Office of Student Affairs, WVSU-CAF INAS Building"
+                    className="w-full rounded border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
+                  />
+                </div>
               </div>
 
               <div>

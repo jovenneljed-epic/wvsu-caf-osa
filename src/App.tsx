@@ -6,6 +6,8 @@
 import React, { useEffect } from 'react';
 import { Layout } from './components/Layout';
 import { PasswordChangeModal } from './components/PasswordChangeModal';
+import { SystemErrorBoundary } from './components/SystemErrorBoundary';
+import { SystemMaintenanceView } from './components/SystemMaintenanceView';
 import { OsaProvider, useOsa } from './context/OsaContext';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
@@ -25,7 +27,19 @@ import { StudentServicesPage } from './pages/StudentServicesPage';
 import { WelfarePage } from './pages/WelfarePage';
 
 function AppRouter() {
-  const { currentPage, pendingAnchor, clearPendingAnchor, currentUser } = useOsa();
+  const {
+    currentPage,
+    pendingAnchor,
+    clearPendingAnchor,
+    currentUser,
+    settings,
+    authLoading,
+    dataLoading,
+    connectionError,
+    refreshData,
+    login,
+    logout,
+  } = useOsa();
 
   useEffect(() => {
     if (!pendingAnchor) return;
@@ -84,6 +98,30 @@ function AppRouter() {
     }
   };
 
+  if (connectionError) {
+    return (
+      <SystemMaintenanceView
+        reason="offline"
+        settings={settings}
+        errorDetail={connectionError}
+        onRetry={refreshData}
+      />
+    );
+  }
+
+  if (!authLoading && !dataLoading && settings.maintenanceMode && currentUser?.role !== 'admin') {
+    return (
+      <SystemMaintenanceView
+        reason="maintenance"
+        settings={settings}
+        currentUser={currentUser}
+        onRetry={refreshData}
+        onAdminLogin={login}
+        onLogout={logout}
+      />
+    );
+  }
+
   return (
     <Layout>
       {currentUser?.mustChangePassword && <PasswordChangeModal forced />}
@@ -94,8 +132,10 @@ function AppRouter() {
 
 export default function App() {
   return (
-    <OsaProvider>
-      <AppRouter />
-    </OsaProvider>
+    <SystemErrorBoundary>
+      <OsaProvider>
+        <AppRouter />
+      </OsaProvider>
+    </SystemErrorBoundary>
   );
 }

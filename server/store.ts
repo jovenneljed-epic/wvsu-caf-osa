@@ -134,6 +134,12 @@ const DEFAULT_SETTINGS: SystemSettings = {
   currentAcademicYear: 'AY 2026–2027',
   currentSemester: 'Second Semester',
   portalNotice: '',
+  maintenanceMode: false,
+  maintenanceTitle: 'Scheduled System Maintenance',
+  maintenanceMessage:
+    'WVSU-CAF OSA CONNECT is temporarily offline while our team performs system maintenance and database updates. Normal student and faculty portal services will resume shortly.',
+  maintenanceExpectedEnd: '',
+  maintenanceContact: 'cafosa@wvsu.edu.ph • Office of Student Affairs, WVSU-CAF INAS Building',
   updatedBy: 'System Initialization',
   updatedAt: new Date().toISOString(),
 };
@@ -255,6 +261,11 @@ function mapSettingsRow(row: Record<string, any> | null): SystemSettings {
     currentAcademicYear: String(row.current_academic_year || DEFAULT_SETTINGS.currentAcademicYear),
     currentSemester: String(row.current_semester || DEFAULT_SETTINGS.currentSemester),
     portalNotice: String(row.portal_notice || ''),
+    maintenanceMode: Boolean(row.maintenance_mode),
+    maintenanceTitle: String(row.maintenance_title || DEFAULT_SETTINGS.maintenanceTitle),
+    maintenanceMessage: String(row.maintenance_message || DEFAULT_SETTINGS.maintenanceMessage),
+    maintenanceExpectedEnd: String(row.maintenance_expected_end || ''),
+    maintenanceContact: String(row.maintenance_contact || DEFAULT_SETTINGS.maintenanceContact),
     updatedBy: row.updated_by || null,
     updatedAt: row.updated_at || null,
   };
@@ -1337,15 +1348,24 @@ export class OsaDataStore {
       return mapSettingsRow(data);
     }
 
+    const prevMaint = Boolean(this.localDb.settings.maintenanceMode);
     this.localDb.settings = {
+      ...DEFAULT_SETTINGS,
       ...this.localDb.settings,
       ...patch,
       updatedBy: actor.fullName,
       updatedAt: new Date().toISOString(),
     };
     this.saveLocalDb();
+    const nextMaint = Boolean(this.localDb.settings.maintenanceMode);
+    const maintNote =
+      prevMaint !== nextMaint
+        ? nextMaint
+          ? ' — ACTIVATED SYSTEM MAINTENANCE / SHUTDOWN MODE'
+          : ' — RESTORED NORMAL SYSTEM OPERATIONS'
+        : '';
     await this.logAuditEvent(
-      `Updated system auth & portal settings (Self-Signup: ${this.localDb.settings.allowSelfRegistration ? 'Enabled' : 'Disabled'})`,
+      `Updated system auth & portal settings (Self-Signup: ${this.localDb.settings.allowSelfRegistration ? 'Enabled' : 'Disabled'})${maintNote}`,
       actor.fullName,
       actor.role,
     );

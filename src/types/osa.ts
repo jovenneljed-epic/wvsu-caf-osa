@@ -81,6 +81,11 @@ export interface SystemSettings {
   currentAcademicYear: string;
   currentSemester: string;
   portalNotice: string;
+  maintenanceMode?: boolean;
+  maintenanceTitle?: string;
+  maintenanceMessage?: string;
+  maintenanceExpectedEnd?: string;
+  maintenanceContact?: string;
   updatedBy?: string | null;
   updatedAt?: string | null;
 }

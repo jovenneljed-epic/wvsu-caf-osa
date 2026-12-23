@@ -20,6 +20,7 @@ import {
   Megaphone,
   Menu,
   Phone,
+  Power,
   Search,
   Settings,
   ShieldCheck,
@@ -85,12 +86,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
     settings,
     backend,
     logout,
+    updateSystemSettings,
   } = useOsa();
 
   const [commandOpen, setCommandOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [restoringOnline, setRestoringOnline] = useState(false);
 
   const publishedAnnCount = useMemo(
     () => announcements.filter((a) => a.status === 'Published').length,
@@ -446,6 +449,33 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Main Application Shell */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+        {/* Admin-Only Live Banner when System Maintenance / Shutdown Mode is Active */}
+        {settings.maintenanceMode && currentUser?.role === 'admin' && (
+          <div className="bg-rose-900 text-white border-b border-rose-950 px-4 py-2 text-[12.5px] font-medium flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Power className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>
+                <strong>SYSTEM MAINTENANCE / SHUTDOWN ACTIVE:</strong> Students, faculty, and visitors currently see the maintenance page. Only OSA Administrators can access the portal.
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={restoringOnline}
+              onClick={async () => {
+                setRestoringOnline(true);
+                try {
+                  await updateSystemSettings({ maintenanceMode: false });
+                } finally {
+                  setRestoringOnline(false);
+                }
+              }}
+              className="shrink-0 inline-flex items-center gap-1.5 bg-white text-rose-900 hover:bg-rose-50 disabled:opacity-60 px-3 py-1 rounded text-[12px] font-semibold cursor-pointer"
+            >
+              <span>{restoringOnline ? 'Restoring…' : 'Restore System Online'}</span>
+            </button>
+          </div>
+        )}
+
         {/* Optional Admin-Configured Portal Notice Strip */}
         {settings.portalNotice && (
           <div className="bg-[#FFFBEB] text-[#92400E] border-b border-[#FDE68A] px-4 py-1.5 text-[12.5px] font-medium flex items-center justify-center gap-2">

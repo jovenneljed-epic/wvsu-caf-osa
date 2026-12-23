@@ -116,6 +116,35 @@ function requirePermission(perm: keyof FacultyPermissions) {
 
 app.use('/api', attachUser);
 
+// Enforce System Maintenance / Shutdown Mode on non-admin API traffic
+app.use('/api', async (req, res, next) => {
+  try {
+    const allowedDuringMaintenance =
+      req.path === '/health' ||
+      req.path === '/bootstrap' ||
+      req.path === '/auth/login' ||
+      req.path === '/auth/me' ||
+      req.path.startsWith('/personnel/photos/');
+    if (allowedDuringMaintenance || req.authUser?.role === 'admin') {
+      next();
+      return;
+    }
+    const settings = await store.getSettings();
+    if (settings.maintenanceMode) {
+      res.status(503).json({
+        error:
+          settings.maintenanceMessage ||
+          'WVSU-CAF OSA CONNECT is currently undergoing scheduled maintenance. Please try again shortly.',
+        maintenanceMode: true,
+      });
+      return;
+    }
+  } catch {
+    // Allow request to proceed if settings lookup fails unexpectedly
+  }
+  next();
+});
+
 // ============================================================================
 // Health & Public Bootstrap
 // ============================================================================

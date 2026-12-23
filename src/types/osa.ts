@@ -12,6 +12,9 @@ export type PageId =
   | 'chatbot'
   | 'contact'
   | 'login'
+  | 'login-student'
+  | 'login-faculty'
+  | 'login-admin'
   | 'student-portal'
   | 'faculty-portal'
   | 'admin-dashboard';

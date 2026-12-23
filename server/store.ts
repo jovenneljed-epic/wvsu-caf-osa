@@ -700,11 +700,19 @@ export class OsaDataStore {
   public async login(
     identifier: string,
     password: string,
+    expectedRole?: UserRole,
   ): Promise<{ token: string; user: UserAccount }> {
     const normalized = identifier.trim().toLowerCase();
     if (!normalized || !password) {
       throw new Error('Please enter your email or ID number and password.');
     }
+
+    const portalLabelForRole = (r: UserRole) =>
+      r === 'admin'
+        ? 'OSA Administrator Login'
+        : r === 'faculty'
+          ? 'Faculty & Staff Login'
+          : 'Student Login';
 
     if (this.isSupabaseMode()) {
       // Resolve email from email, student_id, or employee_id
@@ -741,6 +749,11 @@ export class OsaDataStore {
       }
 
       const user = mapProfileRow(profileRow);
+      if (expectedRole && user.role !== expectedRole) {
+        throw new Error(
+          `This account belongs to ${portalLabelForRole(user.role)}. Please sign in through the ${portalLabelForRole(user.role)} portal.`,
+        );
+      }
       if (user.status === 'pending') {
         throw new Error('Your account is pending approval by the OSA Administrator.');
       }
@@ -758,7 +771,7 @@ export class OsaDataStore {
       return { token: authData.session.access_token, user: { ...user, lastLoginAt: new Date().toISOString() } };
     }
 
-    // Local mode
+    // Local / Somee MSSQL mode
     const found = this.localDb.users.find(
       (u) =>
         u.email.toLowerCase() === normalized ||
@@ -768,6 +781,11 @@ export class OsaDataStore {
 
     if (!found || !verifyPassword(password, found.passwordHash, found.passwordSalt)) {
       throw new Error('Invalid email/ID or password.');
+    }
+    if (expectedRole && found.role !== expectedRole) {
+      throw new Error(
+        `This account belongs to ${portalLabelForRole(found.role)}. Please sign in through the ${portalLabelForRole(found.role)} portal.`,
+      );
     }
     if (found.status === 'pending') {
       throw new Error('Your account is pending approval by the OSA Administrator.');

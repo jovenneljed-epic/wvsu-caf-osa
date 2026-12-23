@@ -64,6 +64,9 @@ const PAGE_TITLES: Record<PageId, string> = {
   chatbot: 'School AI Chatbot',
   contact: 'Contact OSA',
   login: 'Portal Authentication',
+  'login-student': 'Student Login',
+  'login-faculty': 'Faculty & Staff Login',
+  'login-admin': 'OSA Administrator Login',
   'student-portal': 'Student Portal',
   'faculty-portal': 'Faculty & Adviser Portal',
   'admin-dashboard': 'Administrator Console',
@@ -151,7 +154,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const workspaceNav: SidebarItem[] = useMemo(() => {
     if (!currentUser) {
-      return [{ label: 'Portal Sign In', page: 'login', icon: LogIn }];
+      return [
+        { label: 'Student Login', page: 'login-student', icon: GraduationCap },
+        { label: 'Faculty & Staff Login', page: 'login-faculty', icon: UserCheck },
+        { label: 'Administrator Login', page: 'login-admin', icon: ShieldCheck },
+      ];
     }
     const items: SidebarItem[] = [];
     if (currentUser.role === 'student') {
@@ -206,7 +213,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
               ? [{ id: 'pg-adm', title: 'Administrator Console & Settings', subtitle: 'User accounts, CSV import, announcements, reports & logs', category: 'Admin', page: 'admin-dashboard' as PageId }]
               : []),
           ]
-        : [{ id: 'pg-login', title: 'Portal Sign In', subtitle: 'Authenticate as Student, Faculty, or Administrator', category: 'Account', page: 'login' as PageId }]),
+        : [
+            { id: 'pg-login-stu', title: 'Student Login', subtitle: 'Sign in with Student ID or WVSU email', category: 'Login', page: 'login-student' as PageId },
+            { id: 'pg-login-fac', title: 'Faculty & Staff Login', subtitle: 'Sign in with Employee ID or staff email', category: 'Login', page: 'login-faculty' as PageId },
+            { id: 'pg-login-adm', title: 'OSA Administrator Login', subtitle: 'Restricted administrative console sign-in', category: 'Login', page: 'login-admin' as PageId },
+          ]),
       ...announcements.map((a) => ({
         id: a.id,
         title: a.title,
@@ -411,12 +422,30 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col gap-2">
             <button
               type="button"
-              onClick={() => handleNav('login')}
+              onClick={() => handleNav('login-student')}
               className="w-full inline-flex items-center justify-center gap-2 bg-[#E8B93C] hover:bg-[#F2C752] text-[#1C1400] font-semibold text-[12.5px] py-2 px-3 rounded-md transition-colors cursor-pointer"
             >
-              <LogIn className="w-4 h-4" />
-              <span>Portal Sign In</span>
+              <GraduationCap className="w-4 h-4" />
+              <span>Student Login</span>
             </button>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleNav('login-faculty')}
+                className="inline-flex items-center justify-center gap-1 bg-white/10 hover:bg-white/15 text-[#D1E7DD] font-semibold text-[11px] py-1.5 px-2 rounded transition-colors cursor-pointer"
+              >
+                <UserCheck className="w-3 h-3 text-[#E8B93C]" />
+                <span>Faculty</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNav('login-admin')}
+                className="inline-flex items-center justify-center gap-1 bg-white/10 hover:bg-white/15 text-[#D1E7DD] font-semibold text-[11px] py-1.5 px-2 rounded transition-colors cursor-pointer"
+              >
+                <ShieldCheck className="w-3 h-3 text-[#E8B93C]" />
+                <span>Admin</span>
+              </button>
+            </div>
             <div className="flex items-center justify-center gap-1.5 text-[10.5px] text-[#84A999]">
               <FileCheck2 className="w-3 h-3" />
               <span>RA 10173 Data Privacy Compliant</span>
@@ -574,16 +603,34 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </button>
             )}
 
-            {/* Auth Quick Action */}
+            {/* Auth Quick Actions — Separated Student, Faculty & Staff, and Admin Login */}
             {!currentUser ? (
-              <button
-                type="button"
-                onClick={() => handleNav('login')}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0B2E21] hover:bg-[#144432] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Portal Sign In</span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleNav('login-student')}
+                  className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-[#0B2E21] hover:bg-[#144432] text-white text-[12px] font-semibold transition-colors cursor-pointer"
+                >
+                  <GraduationCap className="w-3.5 h-3.5 text-[#E8B93C]" />
+                  <span>Student</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNav('login-faculty')}
+                  className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-slate-200 bg-white hover:border-[#0B2E21] text-slate-700 hover:text-[#0B2E21] text-[12px] font-semibold transition-colors cursor-pointer"
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>Faculty &amp; Staff</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNav('login-admin')}
+                  className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-slate-200 bg-slate-50 hover:border-slate-400 text-slate-700 text-[12px] font-semibold transition-colors cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0B2E21]" />
+                  <span>Admin</span>
+                </button>
+              </div>
             ) : (
               <div className="flex items-center gap-1.5">
                 {canAccessAdminConsole && currentPage !== 'admin-dashboard' && (

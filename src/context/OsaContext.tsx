@@ -134,7 +134,7 @@ interface OsaContextValue extends OsaDataState {
   canAccessAdminConsole: boolean;
 
   // Auth actions
-  login: (identifier: string, password: string) => Promise<UserAccount>;
+  login: (identifier: string, password: string, expectedRole?: UserRole) => Promise<UserAccount>;
   selfRegister: (payload: {
     email: string;
     password: string;
@@ -292,6 +292,9 @@ const PAGE_HASH_MAP: Record<string, PageId> = {
   chatbot: 'chatbot',
   contact: 'contact',
   login: 'login',
+  'login-student': 'login-student',
+  'login-faculty': 'login-faculty',
+  'login-admin': 'login-admin',
   'student-portal': 'student-portal',
   'faculty-portal': 'faculty-portal',
   'admin-dashboard': 'admin-dashboard',
@@ -401,10 +404,10 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
   );
 
   // Auth methods
-  const login = async (identifier: string, password: string): Promise<UserAccount> => {
+  const login = async (identifier: string, password: string, expectedRole?: UserRole): Promise<UserAccount> => {
     const res = await apiRequest<{ token: string; user: UserAccount }>('/api/auth/login', {
       method: 'POST',
-      body: { identifier, password },
+      body: { identifier, password, ...(expectedRole ? { expectedRole } : {}) },
     });
     setStoredToken(res.token);
     setCurrentUser(res.user);

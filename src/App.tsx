@@ -87,6 +87,12 @@ function AppRouter() {
         return <ContactPage />;
       case 'login':
         return <LoginPage />;
+      case 'login-student':
+        return <LoginPage portalRole="student" />;
+      case 'login-faculty':
+        return <LoginPage portalRole="faculty" />;
+      case 'login-admin':
+        return <LoginPage portalRole="admin" />;
       case 'student-portal':
         return <StudentPortalPage />;
       case 'faculty-portal':

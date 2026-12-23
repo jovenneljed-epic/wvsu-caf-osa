@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -14,34 +14,130 @@ import {
 } from 'lucide-react';
 import { useOsa } from '../context/OsaContext';
 import { ASSETS } from '../data/initialData';
+import type { PageId, UserRole } from '../types/osa';
 
 type AuthMode = 'login' | 'register';
 
-export function LoginPage() {
+interface PortalMeta {
+  role: UserRole;
+  page: PageId;
+  shortLabel: string;
+  heading: string;
+  subtitle: string;
+  idLabel: string;
+  idPlaceholder: string;
+  panelBgClass: string;
+  badgeText: string;
+  highlights: string[];
+  allowRegister: boolean;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const PORTAL_META: Record<UserRole, PortalMeta> = {
+  student: {
+    role: 'student',
+    page: 'login-student',
+    shortLabel: 'Student Login',
+    heading: 'Student Portal Authentication',
+    subtitle:
+      'Sign in using your official WVSU-CAF Student ID Number or institutional email to access your personal student dashboard.',
+    idLabel: 'Student ID Number or WVSU Email',
+    idPlaceholder: 'e.g., 2024-0142-CAF or name@wvsu.edu.ph',
+    panelBgClass: 'bg-[#0B2E21]',
+    badgeText: 'Student Portal',
+    highlights: [
+      'View your official enrollment record, section, and enrolled units.',
+      'Submit scholarship applications with document uploads and track remarks.',
+      'Access dormitory requests, clearances, campus resources, and notifications.',
+    ],
+    allowRegister: true,
+    icon: GraduationCap,
+  },
+  faculty: {
+    role: 'faculty',
+    page: 'login-faculty',
+    shortLabel: 'Faculty & Staff Login',
+    heading: 'Faculty & Staff Portal Authentication',
+    subtitle:
+      'Authorized WVSU-CAF instructors, organization advisers, and OSA coordinators sign in with an Employee ID or institutional email.',
+    idLabel: 'Employee ID Number or WVSU Email',
+    idPlaceholder: 'e.g., FAC-2026-001 or faculty@wvsu.edu.ph',
+    panelBgClass: 'bg-[#10302B]',
+    badgeText: 'Faculty & Staff Portal',
+    highlights: [
+      'Review and endorse student organization activity proposals.',
+      'Upload downloadable syllabi, forms, and academic resources for students.',
+      'Access delegated OSA Coordinator modules (scholarships, enrollment, AI KB).',
+    ],
+    allowRegister: true,
+    icon: UserCheck,
+  },
+  admin: {
+    role: 'admin',
+    page: 'login-admin',
+    shortLabel: 'Administrator Login',
+    heading: 'OSA Administrator Console',
+    subtitle:
+      'Restricted administrative authentication for the Office of Student Affairs Head and system administrators. All sessions are audited.',
+    idLabel: 'Administrator Email or Admin ID',
+    idPlaceholder: 'e.g., ADM-2026-001 or admin@wvsu.edu.ph',
+    panelBgClass: 'bg-[#111B24]',
+    badgeText: 'Restricted Admin Access',
+    highlights: [
+      'Manage student, faculty, and staff accounts, bulk CSV imports, and password resets.',
+      'Configure dynamic enrollment fields, scholarship reviews, and student organizations.',
+      'Control System Maintenance / Emergency Shutdown mode and audit logs.',
+    ],
+    allowRegister: false,
+    icon: ShieldCheck,
+  },
+};
+
+export function LoginPage({ portalRole }: { portalRole?: UserRole }) {
   const { navigateTo, login, selfRegister, settings, backend, currentUser } = useOsa();
+
+  const activeRole: UserRole = portalRole || 'student';
+  const meta = PORTAL_META[activeRole];
+  const RoleIcon = meta.icon;
 
   const [mode, setMode] = useState<AuthMode>('login');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Registration fields (only active when Admin enables self-registration)
-  const [regRole, setRegRole] = useState<'student' | 'faculty'>('student');
+  // Registration fields (only active when Admin enables self-registration on Student or Faculty portals)
   const [regFullName, setRegFullName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regIdNumber, setRegIdNumber] = useState('');
-  const [regProgram, setRegProgram] = useState('BS Agriculture');
-  const [regYear, setRegYear] = useState('1st Year');
+  const [regProgram, setRegProgram] = useState(
+    activeRole === 'faculty' ? 'Department of Agriculture' : 'BS Agriculture',
+  );
+  const [regYearLevel, setRegYearLevel] = useState('1st Year');
   const [regPassword, setRegPassword] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const routeAfterLogin = (role: 'student' | 'faculty' | 'admin') => {
+  // Reset form errors & mode cleanly when switching between Student / Faculty / Admin login portals
+  useEffect(() => {
+    setError(null);
+    setNotice(null);
+    setPassword('');
+    if (activeRole === 'admin') {
+      setMode('login');
+    }
+    setRegProgram(activeRole === 'faculty' ? 'Department of Agriculture' : 'BS Agriculture');
+  }, [activeRole]);
+
+  const routeAfterLogin = (role: UserRole) => {
     if (role === 'admin') navigateTo('admin-dashboard');
     else if (role === 'faculty') navigateTo('faculty-portal');
     else navigateTo('student-portal');
+  };
+
+  const handleSwitchPortal = (targetRole: UserRole) => {
+    navigateTo(PORTAL_META[targetRole].page);
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -50,10 +146,10 @@ export function LoginPage() {
     setNotice(null);
     setSubmitting(true);
     try {
-      const user = await login(identifier, password);
+      const user = await login(identifier.trim(), password, activeRole);
       routeAfterLogin(user.role);
     } catch (err: any) {
-      setError(err?.message || 'Sign-in failed. Verify your credentials and try again.');
+      setError(err?.message || 'Sign-in failed. Please verify your credentials.');
     } finally {
       setSubmitting(false);
     }
@@ -61,22 +157,23 @@ export function LoginPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (activeRole === 'admin') return;
     setError(null);
     setNotice(null);
     setSubmitting(true);
     try {
       const result = await selfRegister({
-        email: regEmail,
+        email: regEmail.trim(),
         password: regPassword,
-        fullName: regFullName,
-        role: regRole,
-        idNumber: regIdNumber,
-        programOrDepartment: regProgram,
-        yearLevel: regRole === 'student' ? regYear : undefined,
+        fullName: regFullName.trim(),
+        role: activeRole,
+        idNumber: regIdNumber.trim(),
+        programOrDepartment: regProgram.trim(),
+        yearLevel: activeRole === 'student' ? regYearLevel : undefined,
       });
       if (result.requiresApproval) {
         setNotice(
-          `Account created for ${result.user.fullName} (${result.user.email}). Your account is awaiting OSA Administrator approval.`,
+          `Account created for ${result.user.fullName} (${result.user.email}). Your account is now Pending Approval by the OSA Administrator.`,
         );
         setMode('login');
         setIdentifier(result.user.email);
@@ -101,7 +198,9 @@ export function LoginPage() {
           <h1 className="text-[20px] font-bold text-slate-900">Active Authenticated Session</h1>
           <p className="text-[13.5px] text-slate-600">
             Signed in as <strong className="text-slate-900">{currentUser.fullName}</strong>{' '}
-            <span className="font-mono text-[12px] text-slate-500">({currentUser.email})</span>
+            <span className="font-mono text-[12px] text-slate-500">
+              ({currentUser.role.toUpperCase()} • {currentUser.email})
+            </span>
           </p>
           <button
             type="button"
@@ -117,10 +216,62 @@ export function LoginPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 lg:px-6 py-8">
+    <div className="max-w-5xl mx-auto px-4 lg:px-6 py-7 flex flex-col gap-5">
+      {/* Separate Role Portal Switcher Strip */}
+      <div
+        className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+        role="tablist"
+        aria-label="Select Login Portal"
+      >
+        {(['student', 'faculty', 'admin'] as UserRole[]).map((roleKey) => {
+          const item = PORTAL_META[roleKey];
+          const Icon = item.icon;
+          const isActive = activeRole === roleKey;
+          return (
+            <button
+              key={roleKey}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => handleSwitchPortal(roleKey)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg border text-left transition-all cursor-pointer ${
+                isActive
+                  ? roleKey === 'admin'
+                    ? 'bg-[#111B24] border-[#111B24] text-white shadow-sm'
+                    : 'bg-[#0B2E21] border-[#0B2E21] text-white shadow-sm'
+                  : 'bg-white border-slate-200 text-slate-700 hover:border-[#0B2E21]/50 hover:bg-slate-50'
+              }`}
+            >
+              <div
+                className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${
+                  isActive ? 'bg-white/15 text-[#E8B93C]' : 'bg-[#E8F2EC] text-[#0B2E21]'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className={`text-[13.5px] font-bold leading-tight ${isActive ? 'text-white' : 'text-slate-900'}`}>
+                  {item.shortLabel}
+                </div>
+                <div className={`text-[11px] truncate mt-0.5 ${isActive ? 'text-white/75' : 'text-slate-500'}`}>
+                  {roleKey === 'student'
+                    ? 'Student ID / WVSU Email'
+                    : roleKey === 'faculty'
+                      ? 'Employee ID / Staff Email'
+                      : 'Restricted OSA Admin'}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Dedicated Login Card */}
       <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Institutional Identity Panel */}
-        <div className="lg:col-span-5 relative bg-[#0B2E21] text-white p-7 lg:p-8 flex flex-col justify-between gap-8 overflow-hidden">
+        {/* Left Role-Branded Institutional Identity Panel */}
+        <div
+          className={`lg:col-span-5 relative ${meta.panelBgClass} text-white p-7 lg:p-8 flex flex-col justify-between gap-8 overflow-hidden transition-colors`}
+        >
           <img
             src={ASSETS.heroCampusBanner}
             alt=""
@@ -140,44 +291,34 @@ export function LoginPage() {
               <div>
                 <div className="font-display text-[17px] font-bold leading-tight">WVSU-CAF OSA</div>
                 <div className="text-[11.5px] text-[#9CC0B0]">Lambunao Campus, Iloilo</div>
+                <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded bg-white/15 text-[#E8B93C] text-[10.5px] font-semibold uppercase tracking-wider">
+                  <RoleIcon className="w-3 h-3" />
+                  <span>{meta.badgeText}</span>
+                </span>
               </div>
             </div>
 
-            <h1 className="font-display text-[26px] leading-[1.2] font-bold pt-2">
-              Unified Institutional Portal Authentication
+            <h1 className="font-display text-[25px] leading-[1.2] font-bold pt-2">
+              {meta.heading}
             </h1>
-            <p className="text-[13px] text-[#C6DDD3] leading-relaxed">
-              Sign in with your university email, Student ID, or Faculty Employee ID. Access permissions are centrally managed by the Office of Student Affairs Administrator.
-            </p>
+            <p className="text-[13px] text-[#C6DDD3] leading-relaxed">{meta.subtitle}</p>
           </div>
 
-          <div className="relative flex flex-col gap-3 border-t border-white/15 pt-5 text-[12.5px] text-[#D1E7DD]">
-            <div className="flex items-start gap-2.5">
-              <GraduationCap className="w-4 h-4 text-[#E8B93C] shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-white">Students:</strong> Track personal scholarships, dorm housing, clearances, and notifications.
-              </span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <UserCheck className="w-4 h-4 text-[#E8B93C] shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-white">Faculty:</strong> Endorse student organization proposals and access delegated OSA coordinator tools.
-              </span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#E8B93C] shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-white">Administrators:</strong> Full user provisioning, Bulk CSV import, password resets, and security controls.
-              </span>
-            </div>
+          <div className="relative flex flex-col gap-2.5 border-t border-white/15 pt-5 text-[12.5px] text-[#D1E7DD]">
+            {meta.highlights.map((line) => (
+              <div key={line} className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#E8B93C] shrink-0 mt-0.5" />
+                <span>{line}</span>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Right Authentication Form Panel */}
+        {/* Right Role-Specific Authentication Form Panel */}
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col gap-5">
           {/* Header + Mode Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -186,13 +327,15 @@ export function LoginPage() {
                 }}
                 className={`px-3 py-1.5 rounded-md text-[13px] font-semibold transition-colors cursor-pointer ${
                   mode === 'login'
-                    ? 'bg-[#0B2E21] text-white'
+                    ? activeRole === 'admin'
+                      ? 'bg-[#111B24] text-white'
+                      : 'bg-[#0B2E21] text-white'
                     : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Sign In
+                {meta.shortLabel}
               </button>
-              {settings.allowSelfRegistration && (
+              {meta.allowRegister && settings.allowSelfRegistration && (
                 <button
                   type="button"
                   onClick={() => {
@@ -205,7 +348,7 @@ export function LoginPage() {
                       : 'bg-slate-100 text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Create Account
+                  Create {activeRole === 'faculty' ? 'Faculty' : 'Student'} Account
                 </button>
               )}
             </div>
@@ -243,41 +386,41 @@ export function LoginPage() {
           {mode === 'login' ? (
             <form onSubmit={handleLogin} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="auth-identifier" className="text-[12.5px] font-semibold text-slate-700">
-                  WVSU Email, Student ID, or Employee ID
+                <label htmlFor="login-identifier" className="text-[12.5px] font-semibold text-slate-700">
+                  {meta.idLabel}
                 </label>
                 <input
-                  id="auth-identifier"
+                  id="login-identifier"
                   type="text"
                   required
                   autoComplete="username"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="e.g., 2024-0142-CAF, FAC-2026-001, or name@wvsu.edu.ph"
-                  className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13.5px] px-3.5 py-2"
+                  placeholder={meta.idPlaceholder}
+                  className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13.5px] px-3.5 py-2.5 focus:border-[#0B2E21] focus:outline-none"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="auth-password" className="text-[12.5px] font-semibold text-slate-700">
+                <label htmlFor="login-password" className="text-[12.5px] font-semibold text-slate-700">
                   Password
                 </label>
                 <div className="relative">
                   <input
-                    id="auth-password"
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13.5px] pl-3.5 pr-10 py-2"
+                    className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13.5px] pl-3.5 pr-10 py-2.5 focus:border-[#0B2E21] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -287,45 +430,41 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#0B2E21] hover:bg-[#144432] disabled:opacity-60 text-white text-[13.5px] font-semibold py-2.5 px-4 rounded-md transition-colors cursor-pointer"
+                className={`w-full inline-flex items-center justify-center gap-2 disabled:opacity-60 text-white text-[13.5px] font-semibold py-2.5 px-4 rounded-md transition-colors cursor-pointer ${
+                  activeRole === 'admin'
+                    ? 'bg-[#111B24] hover:bg-[#1E2E3D]'
+                    : 'bg-[#0B2E21] hover:bg-[#144432]'
+                }`}
               >
                 <LogIn className="w-4 h-4 text-[#E8B93C]" />
-                <span>{submitting ? 'Authenticating...' : 'Sign In to Portal'}</span>
+                <span>{submitting ? 'Authenticating...' : `Sign In to ${meta.badgeText}`}</span>
               </button>
 
-              {!settings.allowSelfRegistration && (
-                <div className="flex items-start gap-2 rounded-md bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[12px] text-slate-600">
-                  <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+              {activeRole === 'admin' ? (
+                <div className="rounded-md bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[12px] text-slate-600 flex items-start gap-2">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0B2E21] shrink-0 mt-0.5" />
                   <span>
-                    Accounts are provisioned by the OSA Administrator. Contact the Office of Student Affairs if you need credentials or a password reset.
+                    This login portal strictly accepts <strong>OSA Administrator</strong> accounts. Students and Faculty &amp; Staff must use their dedicated portals above.
                   </span>
                 </div>
-              )}
+              ) : !settings.allowSelfRegistration ? (
+                <div className="rounded-md bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[12px] text-slate-600 flex items-start gap-2">
+                  <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+                  <span>
+                    {activeRole === 'student'
+                      ? 'Student login accounts are automatically generated during enrollment or provisioned by the OSA Administrator.'
+                      : 'Faculty & Staff accounts are provisioned and managed by the Office of Student Affairs Administrator.'}{' '}
+                    Contact <strong>cafosa@wvsu.edu.ph</strong> if you need login credentials or a password reset.
+                  </span>
+                </div>
+              ) : null}
             </form>
           ) : (
             <form onSubmit={handleRegister} className="flex flex-col gap-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="reg-role" className="text-[12px] font-semibold text-slate-700">
-                    Account Role
-                  </label>
-                  <select
-                    id="reg-role"
-                    value={regRole}
-                    onChange={(e) => {
-                      const next = e.target.value as 'student' | 'faculty';
-                      setRegRole(next);
-                      setRegProgram(next === 'student' ? 'BS Agriculture' : 'Department of Agriculture');
-                    }}
-                    className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
-                  >
-                    <option value="student">Student</option>
-                    <option value="faculty">Faculty Member</option>
-                  </select>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
                   <label htmlFor="reg-id" className="text-[12px] font-semibold text-slate-700">
-                    {regRole === 'student' ? 'Student ID' : 'Employee ID'}
+                    {activeRole === 'faculty' ? 'Employee ID Number' : 'Student ID Number'}
                   </label>
                   <input
                     id="reg-id"
@@ -333,13 +472,11 @@ export function LoginPage() {
                     required
                     value={regIdNumber}
                     onChange={(e) => setRegIdNumber(e.target.value)}
-                    placeholder={regRole === 'student' ? '2026-0190-CAF' : 'FAC-2026-015'}
-                    className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
+                    placeholder={activeRole === 'faculty' ? 'FAC-2026-010' : '2026-0199-CAF'}
+                    className="w-full rounded-md border border-slate-300 bg-white text-[13px] px-3 py-2"
                   />
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="flex flex-col gap-1">
                   <label htmlFor="reg-name" className="text-[12px] font-semibold text-slate-700">
                     Full Name
@@ -350,49 +487,52 @@ export function LoginPage() {
                     required
                     value={regFullName}
                     onChange={(e) => setRegFullName(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="reg-email" className="text-[12px] font-semibold text-slate-700">
-                    Email {settings.allowedEmailDomains && `(${settings.allowedEmailDomains})`}
-                  </label>
-                  <input
-                    id="reg-email"
-                    type="email"
-                    required
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    placeholder="name@wvsu.edu.ph"
-                    className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
+                    placeholder="Juan M. Dela Cruz"
+                    className="w-full rounded-md border border-slate-300 bg-white text-[13px] px-3 py-2"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="reg-email" className="text-[12px] font-semibold text-slate-700">
+                  Institutional Email
+                  {settings.allowedEmailDomains ? ` (@${settings.allowedEmailDomains})` : ''}
+                </label>
+                <input
+                  id="reg-email"
+                  type="email"
+                  required
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  placeholder="name@wvsu.edu.ph"
+                  className="w-full rounded-md border border-slate-300 bg-white text-[13px] px-3 py-2"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="reg-program" className="text-[12px] font-semibold text-slate-700">
-                    {regRole === 'student' ? 'Degree Program' : 'Department'}
+                  <label htmlFor="reg-prog" className="text-[12px] font-semibold text-slate-700">
+                    {activeRole === 'faculty' ? 'Academic Department / Office' : 'Degree Program'}
                   </label>
                   <input
-                    id="reg-program"
+                    id="reg-prog"
                     type="text"
                     required
                     value={regProgram}
                     onChange={(e) => setRegProgram(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
+                    className="w-full rounded-md border border-slate-300 bg-white text-[13px] px-3 py-2"
                   />
                 </div>
-                {regRole === 'student' && (
+                {activeRole === 'student' && (
                   <div className="flex flex-col gap-1">
                     <label htmlFor="reg-year" className="text-[12px] font-semibold text-slate-700">
                       Year Level
                     </label>
                     <select
                       id="reg-year"
-                      value={regYear}
-                      onChange={(e) => setRegYear(e.target.value)}
-                      className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
+                      value={regYearLevel}
+                      onChange={(e) => setRegYearLevel(e.target.value)}
+                      className="w-full rounded-md border border-slate-300 bg-white text-[13px] px-3 py-2"
                     >
                       <option value="1st Year">1st Year</option>
                       <option value="2nd Year">2nd Year</option>
@@ -404,17 +544,17 @@ export function LoginPage() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label htmlFor="reg-password" className="text-[12px] font-semibold text-slate-700">
-                  Password (min. {settings.minPasswordLength} chars)
+                <label htmlFor="reg-pwd" className="text-[12px] font-semibold text-slate-700">
+                  Password (minimum {settings.minPasswordLength} characters)
                 </label>
                 <input
-                  id="reg-password"
+                  id="reg-pwd"
                   type="password"
                   required
                   minLength={settings.minPasswordLength}
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 bg-white text-slate-900 text-[13px] px-3 py-2"
+                  className="w-full rounded-md border border-slate-300 bg-white text-[13px] px-3 py-2"
                 />
               </div>
 
@@ -424,7 +564,11 @@ export function LoginPage() {
                 className="w-full inline-flex items-center justify-center gap-2 bg-[#0B2E21] hover:bg-[#144432] disabled:opacity-60 text-white text-[13.5px] font-semibold py-2.5 px-4 rounded-md cursor-pointer"
               >
                 <UserPlus className="w-4 h-4 text-[#E8B93C]" />
-                <span>{submitting ? 'Creating Account...' : 'Create Account'}</span>
+                <span>
+                  {submitting
+                    ? 'Creating Account...'
+                    : `Create ${activeRole === 'faculty' ? 'Faculty & Staff' : 'Student'} Account`}
+                </span>
               </button>
             </form>
           )}

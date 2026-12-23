@@ -16,6 +16,7 @@ import {
   MapPin,
   Megaphone,
   ShieldCheck,
+  UserCheck,
   Users,
 } from 'lucide-react';
 import { useOsa } from '../context/OsaContext';
@@ -171,23 +172,50 @@ export function HomePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={openMyPortal}
-              className="inline-flex items-center gap-2 bg-[#0B2E21] hover:bg-[#144432] text-white text-[13px] font-semibold px-4 py-2.5 rounded-md transition-colors cursor-pointer"
-            >
-              {currentUser ? (
-                <>
+            {currentUser ? (
+              <button
+                type="button"
+                onClick={openMyPortal}
+                className="inline-flex items-center gap-2 bg-[#0B2E21] hover:bg-[#144432] text-white text-[13px] font-semibold px-4 py-2.5 rounded-md transition-colors cursor-pointer"
+              >
+                <GraduationCap className="w-4 h-4 text-[#E8B93C]" />
+                <span>
+                  Open My{' '}
+                  {currentUser.role === 'admin'
+                    ? 'Admin Console'
+                    : currentUser.role === 'faculty'
+                      ? 'Faculty Portal'
+                      : 'Student Portal'}
+                </span>
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('login-student')}
+                  className="inline-flex items-center gap-2 bg-[#0B2E21] hover:bg-[#144432] text-white text-[13px] font-semibold px-4 py-2.5 rounded-md transition-colors cursor-pointer"
+                >
                   <GraduationCap className="w-4 h-4 text-[#E8B93C]" />
-                  <span>Open My {currentUser.role === 'admin' ? 'Admin Console' : currentUser.role === 'faculty' ? 'Faculty Portal' : 'Student Portal'}</span>
-                </>
-              ) : (
-                <>
-                  <LogIn className="w-4 h-4 text-[#E8B93C]" />
-                  <span>Sign In (Student / Faculty / Admin)</span>
-                </>
-              )}
-            </button>
+                  <span>Student Login</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('login-faculty')}
+                  className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-[#0B2E21] border border-[#0B2E21]/30 hover:border-[#0B2E21] text-[13px] font-semibold px-3.5 py-2.5 rounded-md transition-colors cursor-pointer"
+                >
+                  <UserCheck className="w-4 h-4" />
+                  <span>Faculty &amp; Staff</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('login-admin')}
+                  className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-[13px] font-semibold px-3.5 py-2.5 rounded-md transition-colors cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4 text-[#0B2E21]" />
+                  <span>Admin Login</span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"

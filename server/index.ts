@@ -168,11 +168,17 @@ app.get('/api/bootstrap', async (req, res) => {
 
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const { identifier, password } = req.body || {};
-    const result = await store.login(String(identifier || ''), String(password || ''));
+    const { identifier, password, expectedRole } = req.body || {};
+    const validRole =
+      expectedRole === 'student' || expectedRole === 'faculty' || expectedRole === 'admin'
+        ? expectedRole
+        : undefined;
+    const result = await store.login(String(identifier || ''), String(password || ''), validRole);
     res.json(result);
   } catch (err: any) {
-    res.status(401).json({ error: err?.message || 'Sign-in failed.' });
+    const msg = err?.message || 'Sign-in failed.';
+    const status = msg.includes('belongs to') ? 403 : 401;
+    res.status(status).json({ error: msg });
   }
 });
 

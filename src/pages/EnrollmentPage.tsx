@@ -14,6 +14,7 @@ import {
   Lock,
   Printer,
   Search,
+  SlidersHorizontal,
   Trash2,
   Upload,
   UserCheck,
@@ -21,17 +22,22 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import {
+  DynamicEnrollmentFieldInput,
+  EnrollmentCustomFieldsBuilder,
+} from '../components/EnrollmentCustomFieldsBuilder';
 import { useOsa } from '../context/OsaContext';
 import { triggerTextDownload } from '../data/initialData';
 import type {
   BulkEnrollRowResult,
+  EnrollmentCustomField,
   EnrollmentRecord,
   EnrollmentStatus,
   EnrollStudentResult,
   StudentEnrollmentType,
 } from '../types/osa';
 
-type EnrollmentTab = 'masterlist' | 'enroll' | 'bulk';
+type EnrollmentTab = 'masterlist' | 'enroll' | 'bulk' | 'fields';
 
 const DEGREE_PROGRAMS = [
   'BS Agriculture',
@@ -81,10 +87,25 @@ export function EnrollmentPage() {
     bulkEnrollStudentsCsv,
     updateEnrollmentRecord,
     deleteEnrollmentRecord,
+    saveEnrollmentSchema,
   } = useOsa();
 
   const canManageEnrollment = hasPermission('canManageEnrollment');
   const [activeTab, setActiveTab] = useState<EnrollmentTab>('masterlist');
+
+  // Scalable Custom Enrollment Fields schema
+  const allCustomFields: EnrollmentCustomField[] = settings.enrollmentCustomFields || [];
+  const enabledCustomFields = useMemo(
+    () => allCustomFields.filter((f) => f.enabled),
+    [allCustomFields],
+  );
+  const tableCustomFields = useMemo(
+    () => enabledCustomFields.filter((f) => f.showInTable),
+    [enabledCustomFields],
+  );
+  const getSectionCustomFields = (section: EnrollmentCustomField['section']) =>
+    enabledCustomFields.filter((f) => f.section === section);
+  const [customFieldValues, setCustomFieldValues] = useState<Record<string, string>>({});
 
   // Masterlist filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -160,7 +181,8 @@ export function EnrollmentPage() {
         e.enrollmentRef.toLowerCase().includes(q) ||
         e.email.toLowerCase().includes(q) ||
         e.municipality.toLowerCase().includes(q) ||
-        e.guardianName.toLowerCase().includes(q)
+        e.guardianName.toLowerCase().includes(q) ||
+        Object.values(e.customFields || {}).some((val) => String(val).toLowerCase().includes(q))
       );
     });
   }, [enrollments, searchQuery, programFilter, yearFilter, statusFilter]);
@@ -262,6 +284,16 @@ export function EnrollmentPage() {
                 <div className="text-[11px] font-semibold uppercase text-slate-400">Scholarship &amp; Dormitory</div>
                 <div className="text-slate-700 mt-0.5">{myRecord.scholarshipTag || 'None'} • {myRecord.dormitoryStatus || 'Off-Campus'}</div>
               </div>
+              {enabledCustomFields.map((field) => {
+                const val = myRecord.customFields?.[field.key];
+                if (!val) return null;
+                return (
+                  <div key={field.id}>
+                    <div className="text-[11px] font-semibold uppercase text-slate-400">{field.label}</div>
+                    <div className="text-slate-800 mt-0.5">{val}</div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -298,6 +330,7 @@ export function EnrollmentPage() {
         guardianName,
         guardianRelation,
         guardianContact,
+        customFields: customFieldValues,
         initialPassword: initialPassword.trim() || undefined,
         mustChangePassword,
       });
@@ -320,6 +353,7 @@ export function EnrollmentPage() {
       setInitialPassword('');
       setGuardianName('');
       setGuardianContact('');
+      setCustomFieldValues({});
     } catch (err: any) {
       setFeedback({ type: 'error', text: err?.message || 'Enrollment failed.' });
     } finally {
@@ -399,6 +433,7 @@ export function EnrollmentPage() {
       'Dormitory',
       'Guardian',
       'Guardian Contact',
+      ...enabledCustomFields.map((f) => f.label),
     ];
     const rows = filteredMasterlist.map((e) => [
       e.enrollmentRef,
@@ -418,6 +453,7 @@ export function EnrollmentPage() {
       e.dormitoryStatus || 'Off-Campus',
       e.guardianName,
       e.guardianContact,
+      ...enabledCustomFields.map((f) => e.customFields?.[f.key] || ''),
     ]);
     const csv = [header, ...rows]
       .map((cols) => cols.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
@@ -501,6 +537,11 @@ export function EnrollmentPage() {
               { id: 'masterlist', icon: Users, label: `Student Masterlist (${kpis.total})` },
               { id: 'enroll', icon: UserPlus, label: 'Enroll New Student' },
               { id: 'bulk', icon: Upload, label: 'Bulk Enroll CSV' },
+              {
+                id: 'fields',
+                icon: SlidersHorizontal,
+                label: `Custom Fields Builder (${enabledCustomFields.length})`,
+              },
             ].map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -648,6 +689,11 @@ export function EnrollmentPage() {
                     <th className="px-4 py-2.5">Program &amp; Load</th>
                     <th className="px-4 py-2.5">Portal Login Account</th>
                     <th className="px-4 py-2.5">Contact &amp; Guardian</th>
+                    {tableCustomFields.map((cf) => (
+                      <th key={cf.id} className="px-4 py-2.5 whitespace-nowrap">
+                        {cf.label}
+                      </th>
+                    ))}
                     <th className="px-4 py-2.5">Status</th>
                     <th className="px-4 py-2.5">Monitor</th>
                   </tr>
@@ -655,7 +701,7 @@ export function EnrollmentPage() {
                 <tbody className="divide-y divide-slate-200">
                   {filteredMasterlist.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-[13px] text-slate-500">
+                      <td colSpan={6 + tableCustomFields.length} className="px-4 py-8 text-center text-[13px] text-slate-500">
                         No enrolled students match your current filter.
                       </td>
                     </tr>
@@ -698,6 +744,11 @@ export function EnrollmentPage() {
                             </div>
                           )}
                         </td>
+                        {tableCustomFields.map((cf) => (
+                          <td key={cf.id} className="px-4 py-3 text-[12px] text-slate-700 whitespace-nowrap">
+                            {rec.customFields?.[cf.key] || '—'}
+                          </td>
+                        ))}
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold ${getStatusPillClass(rec.enrollmentStatus)}`}>
                             {rec.enrollmentStatus}
@@ -918,6 +969,20 @@ export function EnrollmentPage() {
                     />
                   </div>
                 </div>
+
+                {getSectionCustomFields('Personal Information').length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
+                    {getSectionCustomFields('Personal Information').map((field) => (
+                      <DynamicEnrollmentFieldInput
+                        key={field.id}
+                        field={field}
+                        idPrefix="enr-cf"
+                        value={customFieldValues[field.key] || ''}
+                        onChange={(v) => setCustomFieldValues((prev) => ({ ...prev, [field.key]: v }))}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Section 2: Academic Enrollment */}
@@ -1040,6 +1105,20 @@ export function EnrollmentPage() {
                     />
                   </div>
                 </div>
+
+                {getSectionCustomFields('Academic & Program').length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
+                    {getSectionCustomFields('Academic & Program').map((field) => (
+                      <DynamicEnrollmentFieldInput
+                        key={field.id}
+                        field={field}
+                        idPrefix="enr-cf"
+                        value={customFieldValues[field.key] || ''}
+                        onChange={(v) => setCustomFieldValues((prev) => ({ ...prev, [field.key]: v }))}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Section 3: Guardian Contact */}
@@ -1082,7 +1161,50 @@ export function EnrollmentPage() {
                     />
                   </div>
                 </div>
+
+                {getSectionCustomFields('Guardian & Emergency').length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
+                    {getSectionCustomFields('Guardian & Emergency').map((field) => (
+                      <DynamicEnrollmentFieldInput
+                        key={field.id}
+                        field={field}
+                        idPrefix="enr-cf"
+                        value={customFieldValues[field.key] || ''}
+                        onChange={(v) => setCustomFieldValues((prev) => ({ ...prev, [field.key]: v }))}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
+
+              {/* Dynamic Section: Additional Institutional Information (auto-shown when custom fields exist) */}
+              {getSectionCustomFields('Additional Institutional Info').length > 0 && (
+                <div className="flex flex-col gap-3.5">
+                  <div className="border-b border-slate-200 pb-2 flex items-center justify-between gap-2">
+                    <h2 className="text-[14.5px] font-bold text-slate-900">
+                      Additional Institutional Information
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('fields')}
+                      className="text-[12px] font-semibold text-[#0B2E21] hover:underline cursor-pointer"
+                    >
+                      Manage Fields
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    {getSectionCustomFields('Additional Institutional Info').map((field) => (
+                      <DynamicEnrollmentFieldInput
+                        key={field.id}
+                        field={field}
+                        idPrefix="enr-cf"
+                        value={customFieldValues[field.key] || ''}
+                        onChange={(v) => setCustomFieldValues((prev) => ({ ...prev, [field.key]: v }))}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Section 4: Automatic Student Portal Account Generation */}
               <div className="rounded-lg border border-[#0B2E21]/20 bg-[#F4F9F6] p-4 flex flex-col gap-3.5">
@@ -1162,7 +1284,18 @@ export function EnrollmentPage() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => triggerTextDownload('wvsu_caf_enrollment_template.csv', SAMPLE_ENROLL_CSV, 'text/csv')}
+                  onClick={() => {
+                    const extraCols = enabledCustomFields.map((f) => f.key);
+                    const lines = SAMPLE_ENROLL_CSV.split('\n');
+                    const dynamicCsv =
+                      extraCols.length === 0
+                        ? SAMPLE_ENROLL_CSV
+                        : [
+                            `${lines[0]},${extraCols.join(',')}`,
+                            ...lines.slice(1).map((row) => `${row},${extraCols.map(() => '').join(',')}`),
+                          ].join('\n');
+                    triggerTextDownload('wvsu_caf_enrollment_template.csv', dynamicCsv, 'text/csv');
+                  }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 bg-white hover:border-[#0B2E21] text-[#0B2E21] text-[12px] font-semibold cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -1170,7 +1303,18 @@ export function EnrollmentPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCsvText(SAMPLE_ENROLL_CSV)}
+                  onClick={() => {
+                    const extraCols = enabledCustomFields.map((f) => f.key);
+                    const lines = SAMPLE_ENROLL_CSV.split('\n');
+                    const dynamicCsv =
+                      extraCols.length === 0
+                        ? SAMPLE_ENROLL_CSV
+                        : [
+                            `${lines[0]},${extraCols.join(',')}`,
+                            ...lines.slice(1).map((row) => `${row},${extraCols.map(() => '').join(',')}`),
+                          ].join('\n');
+                    setCsvText(dynamicCsv);
+                  }}
                   className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 text-[12px] font-semibold cursor-pointer"
                 >
                   Load 3 Sample Students
@@ -1298,6 +1442,16 @@ export function EnrollmentPage() {
             )}
           </div>
         )}
+
+        {/* TAB 4: SCALABLE CUSTOM ENROLLMENT FIELDS BUILDER */}
+        {activeTab === 'fields' && (
+          <EnrollmentCustomFieldsBuilder
+            fields={allCustomFields}
+            onSaveSchema={async (nextFields) => {
+              await saveEnrollmentSchema(nextFields);
+            }}
+          />
+        )}
       </div>
 
       {/* Complete Student Info Monitoring Modal */}
@@ -1383,6 +1537,16 @@ export function EnrollmentPage() {
                 <div className="text-[11px] font-semibold uppercase text-slate-400">Enrolled By</div>
                 <div className="text-slate-800 mt-0.5">{viewingStudent.enrolledBy}</div>
               </div>
+              {allCustomFields.map((cf) => {
+                const val = viewingStudent.customFields?.[cf.key];
+                if (!cf.enabled && !val) return null;
+                return (
+                  <div key={cf.id}>
+                    <div className="text-[11px] font-semibold uppercase text-slate-400">{cf.label}</div>
+                    <div className="text-slate-800 mt-0.5">{val || '—'}</div>
+                  </div>
+                );
+              })}
             </div>
 
             <div className="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
@@ -1560,6 +1724,32 @@ export function EnrollmentPage() {
                   className="rounded-md border border-slate-300 px-3 py-1.5 text-[13px]"
                 />
               </div>
+              {enabledCustomFields.length > 0 && (
+                <>
+                  <div className="sm:col-span-2 pt-2 border-t border-slate-200">
+                    <div className="text-[12px] font-bold uppercase tracking-wider text-[#0B2E21]">
+                      Custom Enrollment Fields
+                    </div>
+                  </div>
+                  {enabledCustomFields.map((field) => (
+                    <DynamicEnrollmentFieldInput
+                      key={field.id}
+                      field={field}
+                      idPrefix="edit-cf"
+                      value={editingStudent.customFields?.[field.key] || ''}
+                      onChange={(v) =>
+                        setEditingStudent({
+                          ...editingStudent,
+                          customFields: {
+                            ...(editingStudent.customFields || {}),
+                            [field.key]: v,
+                          },
+                        })
+                      }
+                    />
+                  ))}
+                </>
+              )}
             </div>
 
             <div className="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">

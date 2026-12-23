@@ -86,6 +86,7 @@ export interface SystemSettings {
   maintenanceMessage?: string;
   maintenanceExpectedEnd?: string;
   maintenanceContact?: string;
+  enrollmentCustomFields?: EnrollmentCustomField[];
   updatedBy?: string | null;
   updatedAt?: string | null;
 }
@@ -318,6 +319,33 @@ export type StudentEnrollmentType =
   | 'Transferee'
   | 'Returning';
 
+export type EnrollmentFieldType =
+  | 'text'
+  | 'number'
+  | 'date'
+  | 'select'
+  | 'textarea'
+  | 'checkbox';
+
+export type EnrollmentFieldSection =
+  | 'Personal Information'
+  | 'Academic & Program'
+  | 'Guardian & Emergency'
+  | 'Additional Institutional Info';
+
+export interface EnrollmentCustomField {
+  id: string;
+  key: string;
+  label: string;
+  section: EnrollmentFieldSection;
+  type: EnrollmentFieldType;
+  placeholder?: string;
+  options?: string[];
+  required: boolean;
+  showInTable?: boolean;
+  enabled: boolean;
+}
+
 export interface EnrollmentRecord {
   id: string;
   enrollmentRef: string;
@@ -346,6 +374,7 @@ export interface EnrollmentRecord {
   guardianName: string;
   guardianRelation: string;
   guardianContact: string;
+  customFields?: Record<string, string>;
   accountProvisioned: boolean;
   enrolledBy: string;
   enrolledAt: string;

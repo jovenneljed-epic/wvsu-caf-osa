@@ -30,6 +30,7 @@ import {
   type DormitoryApplication,
   type DormitoryRoom,
   type DownloadDocument,
+  type EnrollmentCustomField,
   type EnrollmentRecord,
   type EnrollmentStatus,
   type EnrollStudentResult,
@@ -140,6 +141,7 @@ const DEFAULT_SETTINGS: SystemSettings = {
     'WVSU-CAF OSA CONNECT is temporarily offline while our team performs system maintenance and database updates. Normal student and faculty portal services will resume shortly.',
   maintenanceExpectedEnd: '',
   maintenanceContact: 'cafosa@wvsu.edu.ph • Office of Student Affairs, WVSU-CAF INAS Building',
+  enrollmentCustomFields: [],
   updatedBy: 'System Initialization',
   updatedAt: new Date().toISOString(),
 };
@@ -266,6 +268,7 @@ function mapSettingsRow(row: Record<string, any> | null): SystemSettings {
     maintenanceMessage: String(row.maintenance_message || DEFAULT_SETTINGS.maintenanceMessage),
     maintenanceExpectedEnd: String(row.maintenance_expected_end || ''),
     maintenanceContact: String(row.maintenance_contact || DEFAULT_SETTINGS.maintenanceContact),
+    enrollmentCustomFields: Array.isArray(row.enrollment_custom_fields) ? row.enrollment_custom_fields : [],
     updatedBy: row.updated_by || null,
     updatedAt: row.updated_at || null,
   };
@@ -2776,6 +2779,8 @@ export class OsaDataStore {
       guardianName: String(r.guardian_name || ''),
       guardianRelation: String(r.guardian_relation || ''),
       guardianContact: String(r.guardian_contact || ''),
+      customFields:
+        r.custom_fields && typeof r.custom_fields === 'object' ? (r.custom_fields as Record<string, string>) : {},
       accountProvisioned: Boolean(r.account_provisioned),
       enrolledBy: String(r.enrolled_by || 'OSA Administrator'),
       enrolledAt: String(r.enrolled_at || new Date().toISOString()),
@@ -2868,6 +2873,7 @@ export class OsaDataStore {
       guardianName?: string;
       guardianRelation?: string;
       guardianContact?: string;
+      customFields?: Record<string, string>;
       initialPassword?: string;
       mustChangePassword?: boolean;
     },
@@ -2885,6 +2891,23 @@ export class OsaDataStore {
 
     const fullName = [firstName, middleName, lastName].filter(Boolean).join(' ');
     const settings = await this.getSettings();
+
+    // Normalize dynamic custom fields & enforce any required schema fields
+    const customFields: Record<string, string> = {};
+    if (input.customFields && typeof input.customFields === 'object') {
+      for (const [k, v] of Object.entries(input.customFields)) {
+        const cleanKey = String(k).trim();
+        if (cleanKey) {
+          customFields[cleanKey] = v === undefined || v === null ? '' : String(v).trim();
+        }
+      }
+    }
+    const schemaFields = (settings.enrollmentCustomFields || []).filter((f) => f.enabled);
+    for (const field of schemaFields) {
+      if (field.required && !customFields[field.key]) {
+        throw new Error(`Required enrollment field "${field.label}" is missing.`);
+      }
+    }
     const studentId = input.studentId?.trim() || (await this.generateUniqueStudentId());
     const email = (input.email?.trim() || (await this.generateUniqueStudentEmail(firstName, lastName))).toLowerCase();
     const temporaryPassword = input.initialPassword?.trim() || this.generateTemporaryPassword();
@@ -2981,6 +3004,7 @@ export class OsaDataStore {
       guardianName: (input.guardianName || '').trim(),
       guardianRelation: (input.guardianRelation || '').trim(),
       guardianContact: (input.guardianContact || '').trim(),
+      customFields,
       accountProvisioned: true,
       enrolledBy: actor.fullName,
       enrolledAt: nowIso,
@@ -3131,6 +3155,17 @@ export class OsaDataStore {
       throw new Error('CSV header must include either "first_name" & "last_name" OR "full_name".');
     }
 
+    const settings = await this.getSettings();
+    const customSchemaFields = (settings.enrollmentCustomFields || []).filter((f) => f.enabled);
+    const customColMap = customSchemaFields
+      .map((field) => {
+        const keyNorm = field.key.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const labelNorm = field.label.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const colIndex = headers.findIndex((h) => h === keyNorm || h === labelNorm);
+        return { field, colIndex };
+      })
+      .filter((m) => m.colIndex !== -1);
+
     const results: BulkEnrollRowResult[] = [];
     let enrolledCount = 0;
     let errorCount = 0;
@@ -3145,6 +3180,13 @@ export class OsaDataStore {
         firstName = parts[0] || '';
         lastName = parts.length > 1 ? parts[parts.length - 1] : parts[0] || '';
         middleName = parts.length > 2 ? parts.slice(1, -1).join(' ') : '';
+      }
+
+      const rowCustomFields: Record<string, string> = {};
+      for (const { field, colIndex } of customColMap) {
+        if (cols[colIndex] !== undefined) {
+          rowCustomFields[field.key] = cols[colIndex];
+        }
       }
 
       try {
@@ -3171,6 +3213,7 @@ export class OsaDataStore {
             guardianName: iGuardName !== -1 ? cols[iGuardName] : '',
             guardianRelation: iGuardRel !== -1 ? cols[iGuardRel] : '',
             guardianContact: iGuardPhone !== -1 ? cols[iGuardPhone] : '',
+            customFields: rowCustomFields,
             initialPassword: defaultPassword.trim() || undefined,
             mustChangePassword: true,
           },
@@ -3290,6 +3333,10 @@ export class OsaDataStore {
       lastName,
       fullName,
       unitsEnrolled: patch.unitsEnrolled !== undefined ? Number(patch.unitsEnrolled) : target.unitsEnrolled,
+      customFields:
+        patch.customFields !== undefined
+          ? { ...(target.customFields || {}), ...patch.customFields }
+          : target.customFields || {},
     });
 
     if (target.userId) {
@@ -3310,6 +3357,72 @@ export class OsaDataStore {
       actor.role === 'admin' ? 'OSA Administrator' : 'Enrollment Officer',
     );
     return target;
+  }
+
+  public async updateEnrollmentSchema(
+    fields: EnrollmentCustomField[],
+    actor: UserAccount,
+  ): Promise<EnrollmentCustomField[]> {
+    const seenKeys = new Set<string>();
+    const sanitized: EnrollmentCustomField[] = [];
+
+    for (const raw of Array.isArray(fields) ? fields : []) {
+      const label = String(raw.label || '').trim();
+      if (!label) continue;
+      let key = String(raw.key || label)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 48);
+      if (!key) key = `field_${sanitized.length + 1}`;
+      let uniqueKey = key;
+      let suffix = 2;
+      while (seenKeys.has(uniqueKey)) {
+        uniqueKey = `${key}_${suffix++}`;
+      }
+      seenKeys.add(uniqueKey);
+
+      const allowedTypes = new Set(['text', 'number', 'date', 'select', 'textarea', 'checkbox']);
+      const allowedSections = new Set([
+        'Personal Information',
+        'Academic & Program',
+        'Guardian & Emergency',
+        'Additional Institutional Info',
+      ]);
+
+      sanitized.push({
+        id: String(raw.id || `fld-${Date.now()}-${sanitized.length}`),
+        key: uniqueKey,
+        label,
+        section: (allowedSections.has(raw.section)
+          ? raw.section
+          : 'Additional Institutional Info') as EnrollmentCustomField['section'],
+        type: (allowedTypes.has(raw.type) ? raw.type : 'text') as EnrollmentCustomField['type'],
+        placeholder: String(raw.placeholder || '').trim(),
+        options:
+          raw.type === 'select' && Array.isArray(raw.options)
+            ? raw.options.map((o) => String(o).trim()).filter(Boolean)
+            : [],
+        required: Boolean(raw.required),
+        showInTable: Boolean(raw.showInTable),
+        enabled: raw.enabled !== false,
+      });
+    }
+
+    await this.updateSettings(
+      { enrollmentCustomFields: sanitized },
+      {
+        fullName: actor.fullName,
+        role: actor.role === 'admin' ? 'OSA Administrator' : 'Enrollment Officer',
+      },
+    );
+
+    await this.logAuditEvent(
+      `Updated scalable Enrollment Form Schema (${sanitized.length} custom field${sanitized.length === 1 ? '' : 's'})`,
+      actor.fullName,
+      actor.role === 'admin' ? 'OSA Administrator' : 'Enrollment Officer',
+    );
+    return sanitized;
   }
 
   public async deleteEnrollment(id: string, actor: UserAccount): Promise<void> {

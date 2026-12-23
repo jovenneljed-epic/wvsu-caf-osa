@@ -164,7 +164,8 @@ export async function handleAssistantQuery(
   // Strict whole-word targeted matchers across live database tables (prevents substring false positives!)
   const matchedEnrollments = live.enrollments.filter((e) => {
     if (terms.length === 0) return false;
-    const hay = `${e.fullName} ${e.studentId} ${e.enrollmentRef} ${e.email} ${e.degreeProgram} ${e.yearLevel} ${e.municipality} ${e.guardianName} ${e.scholarshipTag || ''}`;
+    const customText = e.customFields ? Object.values(e.customFields).join(' ') : '';
+    const hay = `${e.fullName} ${e.studentId} ${e.enrollmentRef} ${e.email} ${e.degreeProgram} ${e.yearLevel} ${e.municipality} ${e.guardianName} ${e.scholarshipTag || ''} ${customText}`;
     return terms.some((t) => t.length >= 3 && hasWholeWord(hay, t));
   });
 

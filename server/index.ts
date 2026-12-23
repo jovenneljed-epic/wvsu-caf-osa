@@ -582,6 +582,15 @@ app.post('/api/audit-logs', async (req, res) => {
 // Enrollment System & Automatic Student Account Provisioning
 // ============================================================================
 
+app.patch('/api/enrollments/schema', requirePermission('canManageEnrollment'), async (req, res) => {
+  try {
+    const fields = await store.updateEnrollmentSchema(req.body?.fields || [], req.authUser!);
+    res.json({ fields });
+  } catch (err: any) {
+    res.status(400).json({ error: err?.message || 'Failed to update enrollment field schema.' });
+  }
+});
+
 app.post('/api/enrollments', requirePermission('canManageEnrollment'), async (req, res) => {
   try {
     const result = await store.enrollStudent(req.body, req.authUser!);

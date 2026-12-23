@@ -20,6 +20,7 @@ import type {
   DormitoryApplication,
   DormitoryRoom,
   DownloadDocument,
+  EnrollmentCustomField,
   EnrollmentRecord,
   EnrollStudentResult,
   FacultyPermissions,
@@ -238,6 +239,7 @@ interface OsaContextValue extends OsaDataState {
     guardianName?: string;
     guardianRelation?: string;
     guardianContact?: string;
+    customFields?: Record<string, string>;
     initialPassword?: string;
     mustChangePassword?: boolean;
   }) => Promise<EnrollStudentResult>;
@@ -247,6 +249,7 @@ interface OsaContextValue extends OsaDataState {
   ) => Promise<{ enrolledCount: number; errorCount: number; results: BulkEnrollRowResult[] }>;
   updateEnrollmentRecord: (id: string, patch: Partial<EnrollmentRecord>) => Promise<EnrollmentRecord>;
   deleteEnrollmentRecord: (id: string) => Promise<void>;
+  saveEnrollmentSchema: (fields: EnrollmentCustomField[]) => Promise<EnrollmentCustomField[]>;
 
   // Multifunctional Campus Resources & Download Tracking
   uploadCampusResource: (payload: {
@@ -751,6 +754,15 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
     await refreshData();
   };
 
+  const saveEnrollmentSchema: OsaContextValue['saveEnrollmentSchema'] = async (fields) => {
+    const res = await apiRequest<{ fields: EnrollmentCustomField[] }>('/api/enrollments/schema', {
+      method: 'PATCH',
+      body: { fields },
+    });
+    await refreshData();
+    return res.fields;
+  };
+
   const uploadCampusResource: OsaContextValue['uploadCampusResource'] = async (payload) => {
     const token = getStoredToken();
     const formData = new FormData();
@@ -872,6 +884,7 @@ export function OsaProvider({ children }: { children: React.ReactNode }) {
         bulkEnrollStudentsCsv,
         updateEnrollmentRecord,
         deleteEnrollmentRecord,
+        saveEnrollmentSchema,
         uploadCampusResource,
         downloadCampusResource,
         deleteCampusResource,

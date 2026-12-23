@@ -14,7 +14,7 @@ import type {
 } from '../types/osa';
 
 export const ASSETS = {
-  officialSeal: '/images/wvsu-caf-seal.svg',
+  officialSeal: '/images/wvsu-caf-logo.jpg',
   heroCampusBanner: '/images/campus-hero.jpg',
   activityLeadershipSummit: '/images/campus-hero.jpg',
   activityForestryPlanting: '/images/campus-activity.jpg',

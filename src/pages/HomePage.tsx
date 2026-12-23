@@ -152,9 +152,16 @@ export function HomePage() {
               </span>
             </div>
 
-            <h1 className="font-display text-[28px] sm:text-[34px] leading-[1.15] font-bold text-slate-900 tracking-tight">
-              Office of Student Affairs Information System
-            </h1>
+            <div className="flex items-start gap-3.5">
+              <img
+                src={ASSETS.officialSeal}
+                alt="WVSU-CAF Official Seal"
+                className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover bg-white ring-2 ring-[#0B2E21]/15 shadow-xs shrink-0"
+              />
+              <h1 className="font-display text-[26px] sm:text-[32px] leading-[1.15] font-bold text-slate-900 tracking-tight">
+                Office of Student Affairs Information System
+              </h1>
+            </div>
 
             <p className="text-[14px] leading-relaxed text-slate-600 max-w-xl">
               West Visayas State University — College of Agriculture and Forestry (Lambunao, Iloilo).

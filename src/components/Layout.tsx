@@ -335,7 +335,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <img
             src={ASSETS.officialSeal}
             alt="WVSU-CAF Official Seal"
-            className="w-8 h-8 rounded-full shrink-0 ring-1 ring-[#E8B93C]/50"
+            className="w-9 h-9 rounded-full object-cover bg-white shrink-0 ring-2 ring-[#E8B93C]/60 shadow-xs"
           />
           <div className="flex flex-col min-w-0">
             <span className="font-display text-[14px] font-bold tracking-tight text-white leading-tight truncate">

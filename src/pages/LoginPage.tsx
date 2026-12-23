@@ -142,7 +142,7 @@ export function LoginPage() {
               <img
                 src={ASSETS.officialSeal}
                 alt="WVSU-CAF Official Seal"
-                className="relative z-10 w-11 h-11 rounded-full bg-[#0B2E21] ring-2 ring-[#E8B93C]/60 shrink-0"
+                className="relative z-10 w-14 h-14 rounded-full object-cover bg-white ring-2 ring-[#E8B93C]/70 shadow-sm shrink-0"
               />
               <div>
                 <div className="font-display text-[17px] font-bold leading-tight">WVSU-CAF OSA</div>
